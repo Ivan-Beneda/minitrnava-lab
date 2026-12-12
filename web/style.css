@@ -355,7 +355,7 @@ button.pin:active:enabled {
   display: flex;
   gap: 0.45em;
   align-items: center;
-  min-height: 2.08em;
+  min-height: max(25px, 2.08em);
   padding: 0.35em 0.72em;
   background: #ffffff;
   border: 1.4px solid #17265a;
@@ -1087,7 +1087,7 @@ dialog::backdrop {
   }
   .pin span {
     padding: 0.3em 0.53em;
-    min-height: 2em;
+    min-height: max(25px, 2em);
     gap: 0.24em;
     box-shadow: 0 2px #142452cc;
   }

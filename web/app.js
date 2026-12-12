@@ -119,7 +119,7 @@ function map() {
      const w = state.people[person].work;
      const job = w?.place === i,
        full = i < 5 && (!free(state, i) || state.minute > END - 30);
-     return `<button data-do="pick:${i}" class="pin ${stateClass} ${job ? 'working' : ''}" style="left:${x / 10}%;top:${y / 7.1}%;--shade:${places[i].color}" aria-pressed="${place === i}" aria-label="${name(i)} · ${available(i)}"><span>${name(i)}${job ? '<b>✓</b>' : i < 5 ? '<b class="' + (full ? 'closed' : '') + '">' + (full ? 0 : free(state, i)) + '</b>' : ''}</span></button>`;
+     return `<button data-do="pick:${i}" class="pin ${stateClass} ${job ? 'working' : ''}" style="left:${x / 10}%;top:${y / 7.1}%;--shade:${places[i].color}" aria-pressed="${place === i}" aria-description="${job ? t('Tvoja zmena', 'Your shift') : available(i)}"><span>${name(i)} ${job ? '<b aria-hidden="true">✓</b>' : i < 5 ? '<b class="' + (full ? 'closed' : '') + '">' + (full ? 0 : free(state, i)) + '</b>' : ''}</span></button>`;
    })
    .join('')}
  </div>`;
