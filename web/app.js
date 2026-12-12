@@ -19,7 +19,22 @@ import {
   pending as canCash,
 } from './data.js';
 import { landscape, sites, fruit, avatar } from './art.js';
+import {
+  portal,
+  serviceLine,
+  portalClick,
+  portalOps,
+  clearPortal,
+  changePortalInput,
+  updateClock,
+  tabChanged,
+  portalLabels,
+  portalErrors,
+  describe,
+} from './family.js';
+import { inCity, mealOps, mealTotals } from './data.js';
 const root = one('#app');
+const firstView = new URLSearchParams(location.search).get('tab');
 let state,
   revision,
   tab = 'play',
@@ -34,6 +49,9 @@ const tr = (arr) => arr[sk ? 0 : 1],
 const badge = (i) => '#' + String(i + 1).padStart(2, '0');
 const coin = (n) => '<span class="coin">' + fmt(n) + ' <i>T</i></span>';
 const sym = {
+  home: 'M2 11 12 3l10 8M5 10v11h14V10M9 21v-6h6v6',
+  gate: 'M3 4h7v7H3zM14 4h7v7h-7zM3 15h7v6H3zM14 15h3v3h4m-7 3h7v-2m0-4h-1',
+  food: 'M4 3v6q0 3 4 3t4-3V3M8 3v18M20 3C14 6 14 14 20 14V3m0 11v7',
   play: 'M2 5l7-2 6 3 7-2v15l-7 2-6-3-7 2zM9 3v15M15 6v15',
   desk: 'M4 10v11h16V10M2 8l2-5h16l2 5v1a3 3 0 0 1-5 2 4 4 0 0 1-5 0 4 4 0 0 1-5 0 3 3 0 0 1-5-2zM9 21v-6h6v6',
   city: 'M3 9h18M2 21h20M6 9v9m6-9v9m6-9v9M2 7l10-5 10 5',
@@ -62,9 +80,13 @@ const num = (n, s) => '<div class="stat"><strong>' + n + '</strong><span>' + s +
 const prefix = (n) => '<span class="smallcap">' + n + '</span>';
 const tabs = {
   play: t('Mesto', 'City'),
+  home: t('Rodič', 'Parent'),
+  gate: t('Matrika', 'Registry'),
   desk: t('Stanovište', 'Station'),
+  food: t('Jedáleň', 'Canteen'),
   city: t('Organizátor', 'Organiser'),
 };
+if (Object.hasOwn(tabs, firstView)) tab = firstView;
 function header() {
   return `<header><div class="brand">${fruit()}<div><b>Trnky</b><span>miniTrnava</span></div></div>
  <nav aria-label="${t('Pohľady', 'Views')}">${Object.entries(tabs)
@@ -273,14 +295,15 @@ function player() {
  <div class="caption"><span>${t('Ukážková mapa', 'Illustrative map')}</span><span>${t('Otvorené', 'Open')} 08:00 – 14:30</span></div></section>
  <aside id="panel">${identity()}
  ${unpaid.length && place !== 5 ? btn('pick:5', t('V banke čaká šek', 'Voucher waiting') + ' ' + coin(unpaid.reduce((n, v) => n + wage(v.mins).net, 0)), 'pay wide') : ''}
- <div class="bodyPanel">${p.work?.place === place ? myWork() : explore()}</div>
+ <div class="bodyPanel">${!inCity(state, person) ? '<h2>' + t('Herná karta', 'Player pass') + '</h2><p>' + t('Táto karta práve nemá vstup do mesta. Skontroluj stav na Matrike.', 'No active day stamp for this player. Check the registry.') + '</p>' + large('profile:' + person, t('Zobraziť kartu', 'Open pass')) : p.work?.place === place ? myWork() : explore()}</div>
  <div class="passport">${prefix(t('Moje pečiatky', 'My stamps'))}<div>${places
    .slice(0, 5)
    .map(
      (p, i) =>
        `<span title="${name(i)}" aria-label="${name(i)}" style="--paper:${p.color}" class="${state.stubs.some((v) => v.person === person && v.place === i) ? 'stamp' : 'blank'}">${name(i)[0]}</span>`
    )
-   .join('')}</div></div></aside></div>`;
+   .join('')}</div></div></aside></div>
+ <div class="familyCallout"><div>${icon('gate')}<span><b>${t('Vyskúšaj vstup na štadión', 'Try a stadium check-in')}</b><small>${t('Priprav kartu ako rodič, načítaj QR a sleduj herný deň.', 'Prepare a parent pass, scan the QR code and follow the day.')}</small></span></div>${btn('tab:home', t('Rodinné karty', 'Family passes') + icon('arrow'), 'light')}</div>`;
 }
 
 function staff(id) {
@@ -336,6 +359,7 @@ function station() {
  ${recent.length ? '<h3>' + t('Kniha šekov', 'Vouchers') + '</h3>' + recent.map((v) => row(badge(v.number - 1) + ' · ' + kid(v.person) + ' · ' + name(v.place), v.paid === null ? (canCash(state, v) ? t('Do ', 'Until ') + time(deadline(v)) : t('Prepadol', 'Expired')) : time(v.paid) + ' · ' + coin(wage(v.mins).net))).join('') : ''}</div></div>`;
 }
 const labels = {
+  ...portalLabels,
   apply: ['Pracovná karta', 'Work card'],
   cancel: ['Vrátenie karty', 'Card returned'],
   start: ['Nástup', 'Shift started'],
@@ -351,8 +375,9 @@ const labels = {
 };
 function eventFields(e) {
   const actor = ['tick', 'fund', 'limit'].includes(e.op) ? tabs.city : kid(e.id);
-  const details =
-    e.site !== null
+  const details = mealOps.includes(e.op)
+    ? describe(state, e)
+    : e.site !== null
       ? name(e.site)
       : e.op === 'limit'
         ? name(e.id) + ' · ' + e.arg
@@ -371,6 +396,7 @@ function management() {
   const issues = state.people.filter((p) => p.work?.start === null).length;
   return `<div class="sectionHead"><div>${prefix(t('Organizátor', 'Organiser') + ' · ' + time(state.minute))}<h1>${t('Herný deň', 'City dashboard')}</h1></div><div class="controls"><a class="openWall" href="?display=1&amp;lang=${sk ? 'sk' : 'en'}" target="_blank" rel="noopener">${t('Tabuľa na premietanie', 'Projector board')} ↗</a>${btn('passes', t('Tlačiť karty', 'Print passes'), 'light')}${btn('ledger', icon('download') + t('Výplaty CSV', 'Pay CSV'), 'light')}${btn('print', t('Tlačiť', 'Print'), 'light')}</div></div>
  <div class="stats">${num(used + ' / ' + cap, t('Obsadené miesta', 'Occupied places'))}${num(issues, t('Čaká na nástup', 'Waiting to start'))}${num(coin(cash.owed), t('Na vyplatenie', 'Awaiting payment'))}${num(coin(cash.funds), t('Pokladnica mesta', 'City treasury'))}</div>
+ ${serviceLine(state)}
  <div class="dash"><section class="card"><h2>${t('Stanovištia', 'Stations')}</h2><p>${t('Zmeň počet miest alebo otvor stanovište cez jeho názov.', 'Adjust capacity or select a station to open its desk.')}</p>
  ${places
    .slice(0, 5)
@@ -383,7 +409,7 @@ function management() {
    .join('')}
  ${btn('desk:5', t('Prejsť do banky', 'Open bank') + icon('arrow'), 'light')}</section>
  <section class="card"><h2>${t('Pokladnica', 'Treasury')}</h2>
- ${row(t('Mzdy pred zdanením', 'Gross pay'), coin(cash.earned))}${row(t('Vyplatené na karty', 'Net pay'), coin(cash.earned - cash.tax))}${row(t('Vyzbieraná daň', 'Tax collected'), coin(cash.tax))}${row(t('Vstupné do kina', 'Ticket sales'), coin(cash.sales))}${row(t('Mestský projekt', 'City project'), '−' + coin(cash.grant))}<hr>${row(t('Zostatok', 'Balance'), coin(cash.funds))}</section>
+ ${row(t('Mzdy pred zdanením', 'Gross pay'), coin(cash.earned))}${row(t('Vyplatené na karty', 'Net pay'), coin(cash.earned - cash.tax))}${row(t('Vyzbieraná daň', 'Tax collected'), coin(cash.tax))}${row(t('Vstupné do kina', 'Ticket sales'), coin(cash.sales))}${row(t('Výdaj jedla', 'Meal sales'), coin(mealTotals(state).sales))}${row(t('Mestský projekt', 'City project'), '−' + coin(cash.grant))}<hr>${row(t('Zostatok', 'Balance'), coin(cash.funds))}</section>
  <section class="card"><h2>${t('Mestské hlasovanie', 'City vote')}</h2>
  <p>${t('Môžeš podporiť jeden z víťazných návrhov za 20 trniek. Výsledok uvidíš na mape.', 'Use 20 tokens to fund one leading proposal. The result appears on the map.')}</p>${election(true)}</section>
  <section class="card"><div class="between"><h2>${t('Denník', 'Activity log')}</h2>${btn('export', icon('download') + ' CSV', 'light')}</div>
@@ -424,7 +450,7 @@ function wall() {
    .join('')}</div>
  <p>${t('V banke čaká na výplatu', 'Pending bank vouchers')} · <b>${state.stubs.filter((v) => canCash(state, v)).length}</b></p>
  <footer><span>${t('Neoficiálna herná tabuľa. Spoločný stav v oknách tohto prehliadača.', 'Unofficial game board shared across tabs in this browser.')}</span>
- <div>${btn('refresh', t('Obnoviť', 'Refresh') + ' · ' + revision, 'textBtn')}<a href="?lang=${sk ? 'sk' : 'en'}">${t('Mesto', 'City')}</a></div></footer>
+ <div>${btn('refresh', t('Obnoviť', 'Refresh'), 'textBtn')}<a href="?lang=${sk ? 'sk' : 'en'}">${t('Mesto', 'City')}</a></div></footer>
  </article>`;
 }
 function passes() {
@@ -468,14 +494,22 @@ function render() {
     key = old?.getAttribute('data-do');
   root.innerHTML =
     header() +
-    (tab === 'play' ? player() : tab === 'desk' ? station() : management()) +
+    (tab === 'play'
+      ? player()
+      : tab === 'desk'
+        ? station()
+        : tab === 'city'
+          ? management()
+          : portal(tab, state, person, identity())) +
     `<footer><span>${t('Neoficiálny model miniTrnavy. Všetky karty a zmeny sú vymyslené.', 'Independent miniTrnava model. All cards and shifts are fictional.')}</span>
- <div>${btn('rules', t('Pravidlá', 'Rules'), 'textBtn')}${btn('refresh', t('Obnoviť', 'Refresh') + ' · ' + revision, 'textBtn')}${btn('reset', t('Nový deň', 'New day'), 'textBtn')}</div></footer>`;
+ <div>${btn('rules', t('Pravidlá', 'Rules'), 'textBtn')}${tab === 'gate' || tab === 'home' ? '' : btn('refresh', t('Obnoviť', 'Refresh'), 'textBtn')}${btn('reset', t('Nový deň', 'New day'), 'textBtn')}</div></footer>`;
   if (key)
     all('[data-do]')
       .find((el) => el.dataset.do === key && !el.disabled)
       ?.focus({ preventScroll: true });
-  if (old?.id === 'person') one('#person')?.focus({ preventScroll: true });
+  if (old?.id && ['person', 'household', 'meeting', 'pickup', 'familySwitch'].includes(old.id))
+    document.getElementById(old.id)?.focus({ preventScroll: true });
+  updateClock();
 }
 // The portfolio expands an embedded document to content height. Centre a
 // native modal in the *visible* slice, including when its frame is taller
@@ -522,12 +556,15 @@ function modal(html) {
 }
 function rules() {
   modal(`<h2 id="dialogTitle">${t('Jeden deň v meste', 'A day in the city')}</h2>
+ <p>${t('V časti Rodič vytvor vstupnú kartu. Na druhom zariadení ju načítaj fotoaparátom, alebo potvrď príchod na Matrike. Po práci si môžeš za trnky rezervovať občerstvenie. Výdaj potvrdí obsluha v jedálni.', 'Create an entry pass under Parent. Scan it on a second device or check in at the registry. After a shift, reserve refreshments with tokens. The canteen confirms pickup.')}</p>
  <ol class="guide"><li>${t('Vyber si zvieraciu kartu a prácu. Prepni sa na stanovište, kde potvrdíš nástup.', 'Choose an animal card and a job. Open the station and confirm your start.')}</li>
  <li>${t('Vyrieš dve úlohy. Zmena trvá aspoň 30 minút. Odchod hlásiš 15 minút vopred. Odpovede a tlačidlo +15 posúvajú všetky hodiny naraz.', 'Solve two tasks, work for at least 30 minutes and give 15 minutes’ notice. Correct answers and +15 advance the whole city clock.')}</li>
  <li>${t('Na stanovišti dostaneš šek. Do 30 minút si ho v banke vymeň za trnky. Z hodinovej mzdy 80 trniek dostane mesto 25 % na spoločný projekt.', 'Get a voucher at the station and cash it at the bank within 30 minutes. 25% of the 80 tokens per hour goes to the city.')}</li>
  <li>${t('V kine si kúp lístok. Na radnici hlasuj. Organizátor môže podporiť víťazný projekt.', 'Buy a cinema ticket and vote at the town hall. The organiser can fund a winning project.')}</li></ol>
  <p>${t('Ide o samostatnú ukážku. Úlohy, prevádzky, ceny a hlasovanie sú herné príklady. Začíname o 08:30 s rozbehnutými zmenami.', 'Independent demo. Activities, venues, prices and voting are illustrative. Start at 08:30 with shifts already in progress.')}</p>
  <p>${t('Jedna hra na prehliadač. Stav na serveri vyprší 24 hodín po poslednej zmene. V prehliadači zostáva náhodný kľúč.', 'One game per browser. The server state expires 24 hours after the last change. A random key is stored in this browser.')}</p>
+ <p>${t('Tento nezávislý návrh nie je súčasťou portálu SmartLabu. QR prístup, vzor preukazu a jedáleň sú ukážkové rozšírenia. Na podujatie tu nikoho neprihlásiš.', 'This independent proposal is separate from the SmartLab portal. QR entry, sample documents and the canteen are illustrative additions. Registration here is fictional.')}</p>
+ <p><a href="https://smartlab.fpvucm.sk/projekty/portl-minitrnava" target="_blank" rel="noopener">SmartLab UCM &amp; Trnava ↗</a></p>
  <a href="https://www.trnava.sk/stranka/minitrnava" target="_blank" rel="noopener noreferrer">${t('Podujatie a pravidlá mesta Trnava', 'Official event and rules')}</a>`);
 }
 function film() {
@@ -571,6 +608,7 @@ function film() {
 }
 
 const errors = {
+  ...portalErrors,
   wrong: ['Skús inú odpoveď. Čas sa neposunul.', 'Try another answer. The clock has not advanced.'],
   capacity: ['Počet voľných miest sa zmenil.', 'The number of places has changed.'],
   conflict: [
@@ -628,7 +666,17 @@ function reveal() {
   if (panel && matchMedia('(max-width:760px)').matches) panel.scrollIntoView({ block: 'nearest' });
 }
 root.addEventListener('change', (e) => {
+  if (changePortalInput(e.target, state)) {
+    render();
+    return;
+  }
   if (e.target.id !== 'person') return;
+  if (tab === 'food') {
+    person = Number(e.target.value);
+    place = 0;
+    render();
+    return;
+  }
   changePerson(Number(e.target.value));
   render();
 });
@@ -646,6 +694,25 @@ document.addEventListener('click', async (e) => {
     return;
   }
   if (!state || api.busy) return;
+  if (portalOps.has(op)) {
+    await portalClick(
+      el,
+      state,
+      api,
+      modal,
+      (dest, id, focusTop = false) => {
+        if (id != null) {
+          person = id;
+          place = state.people[id].work?.place ?? (collectable(state, id).length ? 5 : 0);
+        }
+        tab = dest;
+        render();
+        if (focusTop) one('header')?.scrollIntoView({ block: 'start' });
+      },
+      tab
+    );
+    return;
+  }
   switch (op) {
     case 'rules':
       rules();
@@ -665,6 +732,7 @@ document.addEventListener('click', async (e) => {
       return;
     case 'fresh':
       el.closest('dialog').close();
+      clearPortal();
       if (!(await api.fresh())) return;
       tab = 'play';
       place = person = counter = 0;
@@ -711,7 +779,9 @@ document.addEventListener('click', async (e) => {
       window.print();
       return;
     case 'tab':
+      if (!Object.hasOwn(tabs, rest[0])) return;
       tab = rest[0];
+      tabChanged(tab);
       if (tab === 'desk') counter = state.people[person].work?.place ?? (place <= 5 ? place : 0);
       break;
     case 'desk':
@@ -791,3 +861,11 @@ document.addEventListener('click', async (e) => {
 });
 await api.request();
 ready();
+setInterval(() => {
+  if (document.hidden) return;
+  updateClock();
+}, 1000);
+setInterval(() => {
+  if (document.hidden || api.busy || one('dialog[open]')) return;
+  if (state?.visits?.some((v) => v && v.left === null && (v.paired || v.code))) api.request();
+}, 6000);

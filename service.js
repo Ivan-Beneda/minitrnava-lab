@@ -1,4 +1,6 @@
 import { initial, transition } from './rules.js';
+import { resolveAccess, validAccess, permit, decorate, present, commit, random } from './visits.js';
+export { digest } from './visits.js';
 const read = 'SELECT snapshot,revision FROM trnky_days WHERE seal=? AND expires>?';
 const push =
   'UPDATE trnky_days SET revision=revision+1,snapshot=?,expires=? WHERE seal=? AND revision=? AND expires>? RETURNING revision';
@@ -10,11 +12,6 @@ const reply = (body, status = 200) =>
     headers: { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' },
   });
 const fail = (error, status = 422) => reply({ error }, status);
-const encode = new TextEncoder();
-export async function digest(key) {
-  const bytes = await crypto.subtle.digest('SHA-256', encode.encode('trnky_days:' + key));
-  return Array.from(new Uint8Array(bytes), (n) => n.toString(16).padStart(2, '0')).join('');
-}
 export async function boundedBody(req) {
   if (!req.body) throw Error('empty');
   const reader = req.body.getReader(),
@@ -38,8 +35,11 @@ export async function boundedBody(req) {
 }
 export async function endpoint(req, db, now = Math.floor(Date.now() / 1000)) {
   if (req.method !== 'POST') return fail('method', 405);
-  const key = req.headers.get('x-sandbox-key') || '';
-  if (!/^[a-f0-9]{32}$/.test(key) || req.headers.get('sec-fetch-site') === 'cross-site')
+  if (req.headers.get('sec-fetch-site') === 'cross-site') return fail('forbidden', 403);
+  const roleHeaders = ['x-sandbox-key', 'x-trnky-player', 'x-trnky-invite'].filter((x) =>
+    req.headers.has(x)
+  );
+  if (!roleHeaders.length || roleHeaders.some((x) => !/^[a-f0-9]{32}$/.test(req.headers.get(x))))
     return fail('forbidden', 403);
   if (req.headers.get('content-type')?.split(';')[0] !== 'application/json')
     return fail('type', 415);
@@ -60,9 +60,22 @@ export async function endpoint(req, db, now = Math.floor(Date.now() / 1000)) {
       Object.keys(obj).length !== 2)
   )
     return fail('invalid', 400);
-  const seal = await digest(key),
-    expires = now + 86400;
+  const expires = now + 86400;
   try {
+    const access = await resolveAccess(req, db, now);
+    if (!access) return fail('link', 403);
+    const { seal } = access;
+    async function output(doc, status = 200, who = access) {
+      if (!validAccess(who, doc.state, now)) return fail('link', 403);
+      return reply(
+        {
+          revision: doc.revision,
+          state: await present(who, doc.state, now),
+          ...(status === 409 ? { error: 'conflict' } : {}),
+        },
+        status
+      );
+    }
     const load = async () => {
       const row = await db.prepare(read).bind(seal, now).first();
       return row
@@ -70,14 +83,25 @@ export async function endpoint(req, db, now = Math.floor(Date.now() / 1000)) {
         : { revision: 0, state: initial() };
     };
     const doc = await load();
-    if (!writing) return reply(doc);
-    if (obj.revision !== doc.revision) return reply({ ...doc, error: 'conflict' }, 409);
+    if (!validAccess(access, doc.state, now)) return fail('link', 403);
+    if (!writing) return output(doc);
+    if (!permit(access, obj.action)) return fail('forbidden', 403);
+    if (obj.revision !== doc.revision) return output(doc, 409);
     let state;
     try {
       state = transition(doc.state, obj.action);
     } catch (e) {
       return fail(e?.name === 'RuleError' ? e.message : 'invalid');
     }
+    state.writeNonce = random();
+    await decorate(access, state, obj.action, now);
+    const success = (row) =>
+      output(
+        { state, revision: row.revision },
+        200,
+        access.role === 'invite' ? { ...access, role: 'player' } : access
+      );
+    const save = (stmt) => commit(db, stmt, state, obj.action, seal, doc.revision + 1);
     const text = JSON.stringify(state);
     if (text.length > 110000) return fail('full');
     if (doc.revision === 0) {
@@ -88,21 +112,21 @@ export async function endpoint(req, db, now = Math.floor(Date.now() / 1000)) {
         const slot = (start + i * 83) % 8192;
         let row;
         try {
-          row = await db.prepare(claim).bind(slot, seal, text, expires, now).first();
+          row = await save(db.prepare(claim).bind(slot, seal, text, expires, now));
         } catch (e) {
           const current = await load();
-          if (current.revision) return reply({ ...current, error: 'conflict' }, 409);
+          if (current.revision) return output(current, 409);
           throw e;
         }
-        if (row) return reply({ state, revision: row.revision });
+        if (row) return success(row);
         const current = await load();
-        if (current.revision) return reply({ ...current, error: 'conflict' }, 409);
+        if (current.revision) return output(current, 409);
       }
       return fail('busy', 503);
     }
-    const row = await db.prepare(push).bind(text, expires, seal, doc.revision, now).first();
-    if (row) return reply({ state, revision: row.revision });
-    return reply({ ...(await load()), error: 'conflict' }, 409);
+    const row = await save(db.prepare(push).bind(text, expires, seal, doc.revision, now));
+    if (row) return success(row);
+    return output(await load(), 409);
   } catch {
     return fail('offline', 503);
   }

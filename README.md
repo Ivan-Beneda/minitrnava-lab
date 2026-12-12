@@ -1,12 +1,26 @@
 # Trnky
 
-Trnky is a small city that runs on a shared clock, illustrated buildings and six fictional animal cards. Switch between a visitor, a station manager and the organiser to see how a work card becomes a pay voucher, and how the tax on that voucher changes the city.
+Run a small city for six fictional animals. Register a family, open the child’s pass on a second device, earn a wage at a station and spend it at the canteen. The parent sees the day unfold on a timeline. The organisers share a clock, a job board and a budget.
 
 [Open the demo](https://ivan-beneda.vezen.chatgpt.site/?p=minitrnava-lab&lang=en) · [Slovenská verzia](https://ivan-beneda.vezen.chatgpt.site/?p=minitrnava-lab) · [Portfolio source](https://github.com/Ivan-Beneda/portfolio)
 
 ![An independent miniTrnava city game with a job board, station desk, bank and organiser dashboard](docs/preview.webp)
 
-## Try it
+## Try the family journey
+
+[Open Parent](https://ivan-beneda.vezen.chatgpt.site/play/minitrnava-lab/?lang=en&tab=home) · [Otvoriť prihlášku](https://ivan-beneda.vezen.chatgpt.site/play/minitrnava-lab/?lang=sk&tab=home)
+
+1. Choose Fox, a fictional family and a meeting point. Attach the VšZP sample card and create an entry QR code. There is no file picker and there are no personal data fields.
+2. Scan the code with a phone camera or select **Open entry on this device**. Confirm **Enter the city**. The registration desk also supports walk-ins without a phone.
+3. On the phone, take the garden job. Start a shift, solve a task, give notice and finish the second task. Sign the voucher and collect 30 tokens. The phone can simulate the station sign-off for its own character.
+4. Reserve soup for 12 tokens. At the canteen, switch to the serving desk and check the ticket number before confirming pickup. A cancelled reservation restores both stock and balance. The parent sees the transactions and 18 tokens left after pickup.
+5. Issue a replacement pass to disconnect the old device. Try opening the first QR link again. At checkout the active pass stops working.
+
+![Parent registration using only preset profiles](docs/registration.webp)
+
+<p align="center"><img src="docs/work.webp" width="29%" alt="Phone work card"><img src="docs/lunch.webp" width="29%" alt="Lunch menu with token prices"><img src="docs/ticket.webp" width="29%" alt="Pickup number for the serving desk"></p>
+
+## Try the city game
 
 1. Start with Sparrow at the university. Take a work card, open the station and confirm arrival.
 2. Solve the first question, give notice, then answer the second question. A correct answer advances city time for everyone. Sign the voucher at the station and redeem it at the bank.
@@ -21,21 +35,40 @@ The browser sends commands such as `["start",0]`. It cannot set a balance, a tim
 
 [web/art.js](web/art.js) draws the town with SVG primitives and a seeded layout. There is also a keyboard-operable list, a reduced-motion version of the short film and a print stylesheet.
 
+## One pass, two devices
+
+The host browser keeps a random day key in local storage. [visits.js](visits.js) derives a single-use invitation. The QR symbol is rendered in the browser with [uqr](https://github.com/unjs/uqr). Its URL fragment contains a random-looking 128-bit code, never a name, document or host key. The phone strips the fragment from the address, then pairs over the same API with a separate session key. Reloading the tab resumes the session. A second device cannot replay a consumed invitation.
+
+Invitations expire after **15 real minutes** regardless of the city clock. Reissue and checkout revoke the previous pass. The server filters responses and commands by role. A child receives its own record, public vacancies and remaining food counts. The host can simulate the other roles and export three CSV reports. There is no staff authentication in this demonstration.
+
+[visits.sql](visits.sql) indexes registrations, invitation and device digests, and meal receipts by bounded day and card slots. A conditional update and its related rows share one SQLite transaction or D1 batch. Each secondary write checks the revision and the winning write’s random marker. This keeps simultaneous joins, pickups and refunds consistent. Both versions use the same command rules. See the [race and rollback tests](tests/visits.test.mjs).
+
 ## Run locally
 
-Use Node.js 24 or newer. There are no package dependencies.
+Use Node.js 24 or newer.
 
 ```sh
+npm ci
 npm test
 npm start
 ```
 
 Open [Slovak](http://127.0.0.1:4181/) or [English](http://127.0.0.1:4181/?lang=en). The server binds to loopback and stores a local SQLite database in the ignored `local/` directory. Set `PORT` to change the port. Tests use an in-memory database, including a real HTTP race between 18 claims, capacity contention, malformed streams, expiry and token accounting.
 
+To run the optional [browser test](tests/phone.mjs), install Chromium with `npx playwright install chromium` and run `npm run test:browser`. Set `CHANNEL=msedge` to use an installed Edge browser. The test decodes rendered QR pixels and opens a second browser context. Localhost is only reachable on the same computer. Use the hosted demo to scan from a physical phone.
+
+## Design and type
+
+The palette and typography refer to the [City of Trnava design manual, pp. 14–19](https://www.trnava.sk/content/files/podstr/Dizajn_Manual_TT_2025.pdf#page=14), consulted on 12 December 2026. The interface uses royal blue and gold with original illustrations and navigation. This is an independent portfolio study with no municipal endorsement or official city mark.
+
+Self-hosted [Work Sans](https://fontsource.org/fonts/work-sans) ([SIL OFL](web/Work-Sans-OFL.txt)) in Latin and Latin Extended WOFF2 subsets from Fontsource 5.3.1.
+
 ## Scope
 
-This independent teaching model takes inspiration from the [City of Trnava’s miniTrnava rules](https://www.trnava.sk/stranka/minitrnava) consulted on 12 December 2026. The layout, station tasks and capacities, shared 15-minute clock, initial scenario, movie, prices and project ballot are invented. The simulation treats the closing period as automatic notice. This is not a municipal service or registration system.
+The [city’s 2026 miniTrnava rules](https://www.trnava.sk/stranka/minitrnava) describe on-site registration, work, a bank and a local currency. The [12 October 2026 city announcement](https://www.trnava.sk/aktualita/15441/smartlab-ucm-trnava-predstavuje-svoje-projekty-na-novom-webe) and [SmartLab project description](https://smartlab.fpvucm.sk/projekty/portl-minitrnava) discuss a portal for registration, organisation and parent access. Sources consulted on 12 December 2026.
 
-Only the six preset animal cards can take part. Each browser uses an opaque random key in local storage. The database holds its SHA-256 digest and one bounded snapshot. Access expires 24 hours after the last write. Expired slots can then be overwritten. No participant names, free-form messages, real payments, analytics or accounts. Roles are demonstration views, with no operator authentication or cross-device pairing.
+This separate portfolio study has **no affiliation with the organisers, SmartLab or any insurer**. The QR flow, sample card check, proposed meals, illustrations, prices, ballot, station exercises and common 15-minute clock are design choices for this simulation. The closing period gives automatic notice. This app cannot register someone at the real event, process a document or contact a public service.
+
+Only the six preset animal cards can take part. Each anonymous game expires 24 hours after the last write. Expired slots can then be overwritten. No participant names, free-form messages, real payments, analytics or accounts.
 
 Part of Ivan Beneda’s December 2026 portfolio, developed with AI assistance.

@@ -214,7 +214,7 @@ export function totals(s) {
     tax,
     grant,
     sales,
-    funds: tax + sales - grant,
+    funds: tax + sales + mealTotals(s).sales - grant,
     owed: s.stubs.filter((x) => pending(s, x)).reduce((n, x) => n + wage(x.mins).net, 0),
   };
 }
@@ -233,3 +233,55 @@ export function waitTime(s, w) {
     ? 0
     : Math.max(0, w.start + 30 - s.minute, w.notice === null ? 15 : w.notice + 15 - s.minute);
 }
+
+// The menu, prices, households and meeting points are illustrative.
+// The simulation deliberately accepts no names, phone numbers or images.
+export const homes = [
+  ['Rodina Lipka', 'Linden family'],
+  ['Rodina Javor', 'Maple family'],
+  ['Rodina Breza', 'Birch family'],
+];
+export const meeting = [
+  ['Hlavný vstup', 'Main entrance'],
+  ['Pri Matrike', 'Registry desk'],
+  ['Pri fontáne', 'Fountain'],
+];
+export const pickups = [240, 300, 360, 390];
+export const dishes = [
+  { sk: 'Paradajková polievka', en: 'Tomato soup', price: 12, stock: 3 },
+  { sk: 'Syrová žemľa', en: 'Cheese roll', price: 9, stock: 2 },
+  { sk: 'Jablková šťava', en: 'Apple juice', price: 5, stock: 4 },
+];
+export const registryOps = ['register', 'walk', 'reissue', 'admit', 'enter', 'leave'];
+export const mealOps = ['order', 'refund', 'serve'];
+export const orderFor = (s, id, k) =>
+  (s.orders || []).find((o) => o.person === id && o.dish === k && o.cancelled === null);
+export const waiting = (o) => o.served === null && o.cancelled === null;
+export const remaining = (s, k) =>
+  dishes[k].stock - (s.orders || []).filter((o) => o.dish === k && o.cancelled === null).length;
+export function mealTotals(s) {
+  const orders = (s.orders || []).filter((o) => o.cancelled === null);
+  const value = (selected) => selected.reduce((sum, o) => sum + dishes[o.dish].price, 0);
+  const open = orders.filter(waiting),
+    done = orders.filter((o) => o.served !== null);
+  return { open: open.length, held: value(open), served: done.length, sales: value(done) };
+}
+export function availableCards(s) {
+  return s.people.flatMap((p, id) =>
+    !p.work &&
+    p.wallet === 0 &&
+    !p.course &&
+    p.vote === null &&
+    !p.ticket &&
+    !s.visits?.[id] &&
+    !s.stubs.some((v) => v.person === id)
+      ? [id]
+      : []
+  );
+}
+export const inCity = (s, id) => {
+  const v = s.visits?.[id];
+  return !v || (v.joined !== null && v.left === null);
+};
+export const insight = (s, id) =>
+  s.events.filter((e) => e.id === id && !['tick', 'limit', 'fund'].includes(e.op));

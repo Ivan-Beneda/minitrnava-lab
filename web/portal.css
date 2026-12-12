@@ -1,0 +1,1624 @@
+/* Town masthead and shared controls */
+:root {
+  --gold: #c6a171;
+  --surf: #f0f3fb;
+  --teal: #56c5d0;
+  --green: #86ba95;
+  --coral: #f48473;
+  --violet: #8071b4;
+  --amber: #fbb161;
+  --pink: #df9dbb;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  background: #f7f8fb;
+  color: #192550;
+  font-variant-numeric: tabular-nums;
+}
+#app {
+  padding-top: 0;
+  max-width: 1450px;
+}
+h1,
+h2,
+.brand b,
+.stat strong,
+.primary {
+  font-weight: 690;
+}
+h1,
+h2 {
+  color: var(--royal);
+  letter-spacing: -0.043em;
+}
+h3 {
+  letter-spacing: -0.025em;
+}
+button {
+  border-radius: 8px;
+  font-weight: 625;
+}
+button:active:enabled {
+  transform: none;
+}
+button:disabled {
+  opacity: 0.62;
+}
+header {
+  margin-inline: calc(-1 * clamp(14px, 2.4vw, 36px));
+  padding: 0 clamp(14px, 2.4vw, 36px);
+  border: 0;
+  border-bottom: 1px solid #d5daea;
+  border-radius: 0;
+  background: #fff;
+  box-shadow: none;
+  gap: 12px;
+}
+header .brand {
+  gap: 9px;
+  padding-block: 13px;
+  color: var(--royal);
+}
+.brand b {
+  font-size: 27px;
+}
+header .brand span {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+header nav {
+  border-radius: 0;
+  padding: 0;
+  align-self: stretch;
+  background: transparent;
+  gap: 0;
+}
+header nav button {
+  border-radius: 0;
+  white-space: nowrap;
+  gap: 6px;
+  border-bottom: 4px solid transparent;
+  padding: 8px clamp(8px, 1vw, 17px) 4px;
+  height: 100%;
+  font-size: 14px;
+  color: #434f6d;
+}
+header nav button[aria-pressed='true'] {
+  color: var(--blue);
+  background: #f0f2fa;
+  border-color: var(--blue);
+  box-shadow: none;
+  font-weight: 710;
+}
+header nav button[data-do='tab:home'][aria-pressed='true'],
+header nav button[data-do='tab:gate'][aria-pressed='true'] {
+  border-bottom-color: var(--gold);
+}
+header nav button[data-do='tab:food'][aria-pressed='true'] {
+  border-bottom-color: var(--coral);
+}
+header nav button svg {
+  stroke-width: 1.75;
+}
+header nav button:focus-visible {
+  outline-offset: -4px;
+}
+header .clock {
+  background: #ffe5bd;
+  border-radius: 8px;
+  color: #472e11;
+  gap: 6px;
+  padding: 4px 5px 4px 11px;
+  font-size: 16px;
+}
+.clock button {
+  box-shadow: 0 1px 3px #52340d24;
+  border-radius: 6px;
+}
+header .help {
+  color: var(--blue);
+}
+#panel,
+.card,
+.stat,
+.stationList,
+dialog {
+  border-radius: 13px;
+  border-width: 1px;
+  box-shadow: 0 2px 6px #12285405;
+}
+.light,
+.small,
+.step,
+.switch {
+  border-radius: 7px;
+  box-shadow: none;
+  border-width: 1px;
+}
+.smallcap {
+  font-weight: 650;
+  font-size: 11.5px;
+  letter-spacing: 0.07em;
+}
+.scenery,
+.scenery::after {
+  border-radius: 15px;
+}
+.scenery {
+  box-shadow: 0 3px 0 #92be7a;
+}
+.identity {
+  background: #e8edfb;
+}
+.identity select {
+  font-weight: 690;
+}
+.passport,
+.facts {
+  border-width: 1px;
+}
+.passport .blank {
+  font-weight: 650;
+}
+.primary {
+  border-radius: 8px;
+  box-shadow: none;
+  font-weight: 620;
+  min-height: 44px;
+}
+.primary:not(.wide) {
+  padding-inline: 19px;
+}
+#panel .primary {
+  font-size: 15px;
+}
+.sectionHead {
+  margin: 27px 0 18px;
+}
+.sectionHead h1 {
+  margin-top: 5px;
+}
+.sectionHead h1,
+.mapHead h1 {
+  font-size: clamp(29px, 3.35vw, 46px);
+}
+.sectionHead .smallcap {
+  color: #51607e;
+}
+.familyCallout,
+.familyCallout > div,
+.serviceLine,
+.serviceLine button,
+div.step,
+.whoGrid button,
+.factsList > div,
+.bill,
+.subTabs,
+.familyNav,
+.passHeading,
+.kidName,
+.mealIntro,
+.stockRow,
+.dish > div,
+.phoneEnd,
+.passBrand,
+.passBrand > div,
+.myTicket,
+.stripFacts > div,
+.showTicket {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.familyCallout {
+  justify-content: space-between;
+  margin-top: 22px;
+  border-block: 1px solid var(--line);
+  border-left: 4px solid var(--gold);
+  background: #fff;
+  padding: 13px 15px;
+}
+.familyCallout > div > svg {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  color: var(--royal);
+}
+.familyCallout b {
+  font-weight: 640;
+  letter-spacing: -0.02em;
+  color: var(--royal);
+  font-size: 16px;
+}
+.familyCallout small {
+  margin-top: 3px;
+  font-size: 13px;
+  font-weight: 450;
+}
+.familyCallout button {
+  border-color: transparent;
+  color: var(--blue);
+}
+.serviceLine {
+  margin: 0 0 20px;
+  gap: 14px;
+  align-items: stretch;
+}
+.serviceLine button {
+  background: #fff;
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--gold);
+  flex: 1;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  text-align: left;
+}
+.serviceLine button:last-child {
+  border-left-color: var(--coral);
+}
+.serviceLine b {
+  font-size: 17px;
+}
+.serviceLine span {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+/* Parent registration */
+.familyGrid,
+.profileLayout,
+.kitchenGrid {
+  display: grid;
+  grid-template-columns: 1.45fr minmax(319px, 1fr);
+  gap: clamp(16px, 2.4vw, 35px);
+  align-items: start;
+}
+.servicePanel,
+.bankSlip {
+  padding: clamp(18px, 2.3vw, 32px);
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: #fff;
+  min-width: 0;
+}
+.servicePanel h2 {
+  font-size: clamp(21px, 2.3vw, 29px);
+  font-weight: 665;
+}
+.servicePanel h3 {
+  font-weight: 650;
+  color: var(--royal);
+}
+.servicePanel .controls {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.servicePanel p {
+  font-size: 14px;
+  margin: 9px 0 15px;
+}
+div.step {
+  justify-content: flex-start;
+  background: none;
+  padding: 0;
+  margin: 0 0 20px;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  border: 0;
+  box-shadow: none;
+}
+.step > span {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 31px;
+  height: 31px;
+  background: var(--royal);
+  border-radius: 50%;
+  font-weight: 650;
+  font-size: 15px;
+  color: #fff;
+}
+.registerPanel .step:not(:first-child) {
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+  margin-top: 26px;
+}
+.registerPanel label,
+.familyNav label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 580;
+  color: var(--muted);
+}
+.registerPanel select,
+.familyNav select {
+  width: 100%;
+  min-height: 44px;
+  min-width: 0;
+  border-radius: 6px;
+  color: var(--ink);
+  font-weight: 550;
+  font-size: 16px;
+  background: #fff;
+  border: 1px solid #aeb8d0;
+  padding: 7px 10px;
+}
+.formPair {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 15px;
+}
+.whoGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(126px, 100%), 1fr));
+  gap: 10px;
+  margin: 18px 0;
+}
+.whoGrid button {
+  border: 1.5px solid var(--line);
+  text-align: left;
+  padding: 13px 10px;
+  justify-content: flex-start;
+  gap: 8px;
+}
+.whoGrid button[aria-pressed='true'] {
+  border: 2px solid var(--blue);
+  background: #f0f3fc;
+  padding: 12.5px 9.5px;
+}
+.whoGrid svg {
+  width: 42px;
+  height: 42px;
+}
+.whoGrid span {
+  font-size: 15px;
+}
+.whoGrid small {
+  font-weight: 460;
+  margin-top: 3px;
+}
+.mockProof {
+  display: grid;
+  grid-template-columns: minmax(155px, 0.87fr) 1.1fr;
+  gap: 19px;
+  align-items: center;
+}
+.proofSheet {
+  display: block;
+  position: relative;
+  max-width: 224px;
+  width: 100%;
+  background: #eef1f7;
+  border: 1px dashed #7b85a1;
+  color: #37445f;
+  border-radius: 8px;
+  padding: 14px;
+}
+.proofSheet > span {
+  font-size: 10px;
+  color: #18203a;
+  background: white;
+  padding: 3px 6px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  position: absolute;
+  top: 15px;
+  right: 13px;
+}
+.proofSheet > b {
+  font-size: 18px;
+  font-weight: 640;
+}
+.proofSheet > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 17px;
+  font-size: 14px;
+  font-weight: 675;
+}
+.proofSheet svg {
+  width: 37px;
+  height: 37px;
+  flex: none;
+}
+.proofSheet small {
+  font-size: 11px;
+  font-weight: 450;
+  line-height: 1.24;
+}
+.mockProof.active .proofSheet {
+  background: #e6f4eb;
+  border-color: #3c7155;
+  border-style: solid;
+}
+.proofDone {
+  font-size: 14px;
+  color: #155a39;
+  border: 1px solid #a8c6b3;
+  background: #e8f4eb;
+}
+.mockProof p {
+  font-size: 13px;
+  margin: 6px 0 10px;
+}
+.poster {
+  overflow: hidden;
+  padding: 15px clamp(18px, 2.3vw, 32px) 23px;
+  border-radius: 12px 12px 0 0;
+  color: #e3eaf9;
+  background: var(--blue);
+  border-bottom: 4px solid var(--gold);
+}
+.rink {
+  display: block;
+  max-width: 100%;
+  width: 100%;
+  margin-bottom: 13px;
+  max-height: 142px;
+}
+.poster h2 {
+  font-size: clamp(19px, 2.2vw, 27px);
+  color: #fff;
+  font-weight: 640;
+}
+.poster span {
+  font-size: 13px;
+  display: block;
+  margin-top: 4px;
+}
+.familySummary > .servicePanel {
+  border-radius: 0 0 12px 12px;
+  border-top: 0;
+}
+.factsList {
+  display: grid;
+  margin: 12px 0 17px;
+}
+.factsList > div {
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-block: 10px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.factsList dt {
+  color: var(--muted);
+}
+.factsList dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 600;
+}
+.cityNote {
+  font-size: 12px;
+  font-weight: 450;
+  margin-top: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.familySummary .primary {
+  justify-content: center;
+  text-align: center;
+}
+.registerPanel button {
+  min-height: 45px;
+}
+
+/* Pass and registry */
+.familyNav {
+  margin: 0 0 16px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.familyNav label {
+  grid-template-columns: auto minmax(155px, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+.subTabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0;
+  border-bottom: 1px solid #b5c1dc;
+}
+.subTabs button {
+  background: transparent;
+  min-height: 44px;
+  border-radius: 0;
+  color: var(--muted);
+  padding: 10px 15px 7px;
+  border-bottom: 3px solid transparent;
+}
+.subTabs button[aria-pressed='true'] {
+  color: var(--royal);
+  border-color: var(--royal);
+}
+.profileLayout {
+  grid-template-columns: minmax(325px, 0.91fr) 1.4fr;
+}
+.profileInfo {
+  display: grid;
+  gap: 18px;
+}
+.passCard {
+  padding: 0;
+  overflow: hidden;
+}
+.passHeading {
+  padding: 20px 24px;
+  background: var(--royal);
+  border-bottom: 4px solid var(--gold);
+}
+.passHeading h2 {
+  color: white;
+  font-size: 26px;
+  margin-top: 3px;
+}
+.passHeading .smallcap {
+  color: #f3f5ff;
+  font-size: 11px;
+}
+.passHeading svg,
+.kidName svg,
+.bill svg {
+  width: 53px;
+  height: 53px;
+  flex-shrink: 0;
+}
+.scanPanel,
+.settled {
+  text-align: center;
+  padding: clamp(16px, 2.1vw, 28px);
+}
+.qrBox {
+  width: min(230px, 100%);
+  margin: 2px auto;
+}
+.qrBox svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  shape-rendering: crispEdges;
+}
+.codeTimer {
+  font-size: 14px;
+  color: #245945;
+  font-weight: 650;
+}
+.scanPanel p {
+  max-width: 34ch;
+  margin: 5px auto 13px;
+  font-size: 13px;
+}
+.scanPanel .controls {
+  justify-content: center;
+  margin: 10px 0 0;
+}
+.scanPanel button.wide,
+.settled button.wide,
+.openPhone {
+  justify-content: center;
+  text-align: center;
+  margin: 5px 0;
+}
+.scanPanel .openPhone {
+  display: flex;
+  align-items: center;
+  font-weight: 660;
+  text-decoration: none;
+}
+.scanPanel .openPhone:hover {
+  background: #142254;
+}
+.openPhone:not([href]) {
+  display: none;
+}
+.settled > svg {
+  display: block;
+  width: 83px;
+  height: 83px;
+  margin: 0 auto 15px;
+}
+.settled h3 {
+  font-size: 22px;
+}
+.settled > span {
+  display: block;
+  font-size: 14px;
+  color: var(--muted);
+  margin: 4px 0 22px;
+}
+.settled .textBtn {
+  margin-top: 8px;
+}
+.profileInfo .between {
+  padding-top: 0;
+}
+.profileInfo .coin {
+  font-size: 21px;
+}
+.profileInfo .factsList {
+  margin-bottom: 0;
+}
+.profileInfo .factsList > div:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.attention {
+  padding: 10px;
+  background: #fff2d6;
+  color: #633f0c;
+}
+.logList {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0 0;
+  max-height: 390px;
+  overflow: auto;
+}
+.logList li {
+  display: flex;
+  align-items: baseline;
+  gap: 20px;
+  padding: 11px 0 12px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.logList b {
+  font-weight: 620;
+}
+.logList time {
+  font-weight: 530;
+  font-size: 13px;
+  color: var(--muted);
+}
+.logList small {
+  margin-top: 4px;
+  font-weight: 460;
+}
+.paperOnly {
+  display: none;
+}
+.stripFacts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+.stripFacts > div {
+  align-items: flex-start;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  border-top: 5px solid var(--gold);
+  padding: 17px 22px;
+}
+.stripFacts > div + div {
+  border-left: 1px solid var(--line);
+}
+.stripFacts > div:nth-child(2) {
+  border-top-color: var(--teal);
+}
+.stripFacts > div:nth-child(3) {
+  border-top-color: var(--green);
+}
+.stripFacts > div:nth-child(4) {
+  border-top-color: var(--violet);
+}
+.stripFacts strong {
+  font-size: 29px;
+  font-weight: 660;
+  color: var(--royal);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+.stripFacts span {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.registryRow {
+  display: grid;
+  gap: 15px;
+  align-items: center;
+  grid-template-columns: 1.3fr 1.1fr 1fr auto;
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+}
+.registryRow b,
+.kidName b {
+  font-weight: 625;
+}
+.registryRow small {
+  font-weight: 450;
+  margin-top: 4px;
+}
+.kidName svg {
+  width: 45px;
+  height: 45px;
+}
+.noVisitors,
+.blankState {
+  padding: 32px 0;
+  text-align: center;
+  max-width: 450px;
+  margin: auto;
+}
+.noVisitors .rink {
+  max-width: 260px;
+  color: var(--blue);
+  margin: 0 auto 20px;
+}
+.noVisitors h3 {
+  font-size: 21px;
+}
+.bill {
+  background: var(--surf);
+  padding: 15px;
+  margin-bottom: 17px;
+  border-radius: 8px;
+}
+.bill b {
+  display: block;
+  margin-block: 3px;
+}
+.bill .plate {
+  width: 81px;
+  height: 64px;
+}
+/* Canteen and pickup */
+.mealIntro {
+  display: grid;
+  grid-template-columns: minmax(290px, 0.75fr) 1.45fr;
+  gap: 24px;
+  padding-bottom: 22px;
+}
+.mealIntro .identity {
+  border: 1px solid #c2cfea;
+  border-radius: 9px;
+}
+.mealIntro p {
+  font-size: 15px;
+  margin: 0 0 4px;
+}
+.mealIntro button {
+  padding-left: 0;
+  min-height: 26px;
+}
+.foodGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+}
+.dish {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.dish > div {
+  justify-content: space-between;
+  padding: 18px 23px;
+  background: #fcdfd6;
+}
+.dish1 > div {
+  background: #fce7bf;
+}
+.dish2 > div {
+  background: #d9efdf;
+}
+.plate {
+  display: block;
+  width: 125px;
+  height: auto;
+  max-width: 55%;
+}
+.dish .coin {
+  font-size: 21px;
+}
+.dish h3 {
+  font-size: 21px;
+  letter-spacing: -0.04em;
+  font-weight: 650;
+  color: var(--blue);
+  margin: 19px 21px 5px;
+}
+.dish > span {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 0 21px 18px;
+  flex: 1;
+}
+.dish button {
+  margin: 0 21px 20px;
+  min-height: 44px;
+}
+.stockRow {
+  padding: 10px 0;
+  gap: 12px;
+  font-size: 14px;
+}
+.stockRow .plate {
+  width: 58px;
+}
+.stockRow b {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.kitchenGrid {
+  grid-template-columns: 1.5fr minmax(304px, 1fr);
+}
+.kitchenGrid details {
+  margin-top: 18px;
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+}
+.kitchenGrid summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+.orderRow {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 65px 1fr auto;
+  gap: 13px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+.orderRow b {
+  display: block;
+  line-height: 1.3;
+  font-weight: 655;
+}
+.orderRow small {
+  font-weight: 450;
+  margin-top: 4px;
+}
+.orderNumber {
+  font-size: 17px;
+  color: var(--blue);
+  font-weight: 700;
+}
+
+/* Phone view opened from the pass */
+#app.mobilePass {
+  max-width: 535px;
+  padding: 0 16px 18px;
+}
+.passBrand,
+.phoneEnd,
+.showTicket {
+  justify-content: space-between;
+}
+.passBrand {
+  padding: 16px 0;
+}
+.passBrand > div {
+  gap: 7px;
+}
+.passBrand svg {
+  width: 37px;
+  height: 34px;
+}
+.passBrand b {
+  font-size: 23px;
+  letter-spacing: -0.05em;
+  color: var(--blue);
+}
+.passBrand span,
+.phoneEnd span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.myTicket {
+  background: var(--blue);
+  color: #fff;
+  border-radius: 12px 12px 0 0;
+  padding: 19px;
+  border-bottom: 4px solid var(--gold);
+}
+.myTicket svg {
+  width: 51px;
+  height: 51px;
+  flex-shrink: 0;
+}
+.myTicket h1 {
+  font-size: 25px;
+  color: white;
+}
+.myTicket small {
+  font-weight: 500;
+  color: #e9efff;
+}
+.myTicket strong {
+  font-size: 23px;
+  margin-left: auto;
+  white-space: nowrap;
+  letter-spacing: -0.05em;
+}
+.mobilePass .subTabs {
+  display: flex;
+  background: #fff;
+  margin-bottom: 16px;
+  border-inline: 1px solid var(--line);
+  flex-wrap: nowrap;
+}
+.mobilePass .subTabs button {
+  flex: 1;
+  padding-inline: 5px;
+  min-height: 51px;
+  white-space: nowrap;
+}
+.mobilePass .servicePanel,
+.bankSlip {
+  padding: 20px;
+}
+.mobilePass .solo {
+  text-align: center;
+  border-top: 5px solid var(--gold);
+  padding: 24px;
+}
+.solo h1 {
+  font-size: 32px;
+  margin-top: 3px;
+}
+.solo p {
+  font-size: 16px;
+  line-height: 1.55;
+}
+.solo .wide,
+.mobilePass .wide,
+.mobilePass .light {
+  justify-content: center;
+  text-align: center;
+}
+.solo small {
+  font-weight: 420;
+  margin-top: 14px;
+}
+.entryArt {
+  background: #e5f1fc;
+  border-radius: 50%;
+  width: 135px;
+  margin: 6px auto 23px;
+  padding: 21px;
+}
+.entryArt svg {
+  display: block;
+  width: 93px;
+  height: 93px;
+}
+.workPlaces {
+  display: grid;
+}
+.workPlaces button {
+  padding: 12px 0;
+  justify-content: flex-start;
+  gap: 10px;
+  text-align: left;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  font-size: 15px;
+}
+.workPlaces i {
+  height: 25px;
+  width: 5px;
+  flex-shrink: 0;
+  border-radius: 6px;
+}
+.workPlaces span {
+  flex: 1;
+  min-width: 0;
+}
+.workPlaces small {
+  margin-top: 4px;
+  font-weight: 450;
+}
+.workPlaces b {
+  flex-basis: 37%;
+  font-size: 12px;
+  line-height: 1.25;
+  text-align: right;
+  font-weight: 550;
+}
+.bankSlip {
+  border: 2px solid #bc965e;
+  background: #fff4db;
+  margin-bottom: 13px;
+}
+.bankSlip h2 {
+  margin-bottom: 15px;
+}
+.mobilePass .meter {
+  margin: 12px 0 17px;
+}
+.showTicket {
+  background: #e1f4ec;
+  padding: 14px;
+  color: #114839;
+  border-radius: 8px;
+  flex-wrap: wrap;
+}
+.showTicket strong {
+  font-size: 23px;
+  line-height: 1.1;
+}
+.phoneEnd {
+  margin-top: 12px;
+}
+.mobilePass footer {
+  display: block;
+  margin: 10px 0 0;
+  padding: 14px 0;
+  font-weight: 440;
+  text-align: left;
+  border-top: 1px solid var(--line);
+}
+.mobilePass .foodGrid {
+  grid-template-columns: 1fr;
+}
+.mobilePass .dish {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  grid-template-rows: auto auto 1fr;
+  gap: 3px 14px;
+  padding-right: 13px;
+}
+.mobilePass .dish > div {
+  grid-row: 1/4;
+  padding: 9px;
+  justify-content: center;
+  flex-direction: column;
+  gap: 2px;
+}
+.mobilePass .dish .plate {
+  width: 85px;
+  max-width: 100%;
+}
+.mobilePass .dish h3 {
+  margin: 14px 0 0;
+  font-size: 17px;
+}
+.mobilePass .dish > span {
+  margin: 2px 0 5px;
+  font-size: 13px;
+}
+.mobilePass .dish button {
+  margin: 0 0 11px;
+  font-size: 13px;
+  padding: 8px 10px;
+}
+@media (min-width: 1451px) {
+  header {
+    box-shadow: 0 0 0 100vmax #fff;
+    clip-path: inset(0 -100vmax);
+  }
+}
+@media (max-width: 1150px) {
+  header {
+    gap: 8px;
+  }
+  header nav button {
+    gap: 5px;
+    padding-inline: 8px;
+    font-size: 13px;
+  }
+  header nav svg {
+    width: 16px;
+  }
+  .brand b {
+    font-size: 24px;
+  }
+  .brand svg {
+    width: 42px;
+  }
+  .clock > svg {
+    display: none;
+  }
+  .kitchenGrid {
+    grid-template-columns: 1.5fr minmax(292px, 1fr);
+  }
+  .orderRow {
+    gap: 8px;
+    grid-template-columns: 54px 1fr auto;
+  }
+  .orderRow .controls button {
+    padding-inline: 10px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 1015px) {
+  header {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 0 12px;
+    padding-block: 0;
+  }
+  header .brand {
+    padding-block: 8px;
+  }
+  header .brand svg {
+    width: 40px;
+    height: 37px;
+  }
+  header nav {
+    grid-row: 2;
+    grid-column: 1/-1;
+    width: 100%;
+    border-top: 1px solid var(--line);
+  }
+  header nav button {
+    flex: 1 1 auto;
+    padding: 10px 8px 7px;
+    min-height: 47px;
+    font-size: 14px;
+  }
+  .clock > svg {
+    display: block;
+  }
+  .familyGrid {
+    grid-template-columns: 1.25fr minmax(290px, 1fr);
+  }
+  .profileLayout {
+    grid-template-columns: minmax(283px, 1fr) 1.4fr;
+  }
+  .formPair {
+    gap: 10px;
+  }
+  .mockProof {
+    gap: 10px;
+    grid-template-columns: minmax(148px, 0.93fr) 1fr;
+  }
+  .proofSheet {
+    padding: 11px;
+  }
+  .proofSheet span {
+    top: 12px;
+    right: 10px;
+    font-size: 9px;
+  }
+  .proofSheet b {
+    font-size: 16px;
+  }
+  .mockProof button {
+    font-size: 13px;
+    padding: 9px;
+  }
+  .whoGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .whoGrid button {
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    text-align: center;
+  }
+  .whoGrid small {
+    font-size: 11px;
+  }
+  .registryRow {
+    grid-template-columns: 1fr 1fr 0.95fr;
+    gap: 10px;
+  }
+  .registryRow .controls {
+    grid-column: 1/-1;
+    justify-content: end;
+  }
+  .kitchenGrid {
+    grid-template-columns: 1fr 265px;
+  }
+  .orderRow {
+    grid-template-columns: 64px 1fr;
+    gap: 10px;
+  }
+  .orderRow .controls {
+    grid-column: 1/-1;
+  }
+  .stockRow .plate {
+    width: 38px;
+  }
+  .dish h3 {
+    font-size: 19px;
+  }
+  .dish > div {
+    padding-inline: 14px;
+  }
+  .dish .coin {
+    font-size: 17px;
+  }
+}
+@media (max-width: 930px) {
+  header {
+    margin-inline: -12px;
+    padding-inline: 12px;
+  }
+  header nav button {
+    font-size: 13px;
+  }
+}
+@media (max-width: 760px) {
+  header nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  header nav button {
+    min-height: 40px;
+    padding: 9px 5px 6px;
+  }
+  .familyGrid,
+  .profileLayout,
+  .kitchenGrid,
+  .mealIntro {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .serviceLine {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+  }
+  .sectionHead {
+    margin: 19px 0 13px;
+    flex-wrap: wrap;
+  }
+  .sectionHead h1,
+  .mapHead h1 {
+    font-size: 29px;
+  }
+  .poster {
+    display: grid;
+    align-items: center;
+    gap: 4px 15px;
+    grid-template-columns: 39% 1fr;
+    padding: 13px 15px;
+  }
+  .poster svg {
+    grid-row: 1/3;
+    margin: 0;
+  }
+  .poster h2 {
+    font-size: 17px;
+  }
+  .poster span {
+    margin: 0;
+    font-size: 12px;
+  }
+  .mockProof {
+    grid-template-columns: minmax(140px, 0.8fr) 1fr;
+  }
+  .foodGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dish {
+    display: grid;
+    grid-template-columns: 133px 1fr;
+    grid-template-rows: auto auto 1fr;
+    gap: 3px 14px;
+  }
+  .dish > div {
+    grid-row: 1/4;
+    padding: 12px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+  }
+  .dish .plate {
+    max-width: 100%;
+    width: 98px;
+  }
+  .dish h3 {
+    margin: 14px 0 0;
+  }
+  .dish > span {
+    margin: 2px 0 5px;
+  }
+  .dish button {
+    margin: 0 14px 12px 0;
+  }
+  .orderRow {
+    grid-template-columns: 54px 1fr auto;
+  }
+  .orderRow .controls {
+    grid-column: auto;
+  }
+  .serviceLine button {
+    padding: 11px 14px;
+    gap: 5px;
+  }
+  .familyCallout {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .familyCallout button {
+    padding-left: 0;
+  }
+  .familyNav {
+    gap: 8px;
+  }
+  .familyNav label {
+    width: 100%;
+  }
+  .registryRow {
+    grid-template-columns: 1fr 1fr;
+  }
+  .registryRow .controls {
+    grid-column: auto;
+  }
+  .registryRow small {
+    font-size: 12px;
+  }
+  .stripFacts {
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+  .stripFacts > div {
+    padding: 11px 15px;
+  }
+  .stripFacts strong {
+    font-size: 24px;
+  }
+  .profileInfo {
+    gap: 14px;
+  }
+  .passHeading {
+    padding: 16px 21px;
+  }
+  .profileInfo .coin {
+    font-size: 17px;
+  }
+  .familyGrid .servicePanel {
+    padding: 16px;
+  }
+  .whoGrid button {
+    flex-direction: row;
+    gap: 5px;
+  }
+  .workPlaces b {
+    font-size: 11.5px;
+  }
+}
+@media (max-width: 510px) {
+  .whoGrid button {
+    flex-direction: column;
+    gap: 4px;
+  }
+  .mockProof {
+    grid-template-columns: 1fr;
+  }
+  .proofSheet {
+    max-width: 198px;
+  }
+  div.step {
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .step > span {
+    width: 27px;
+    height: 27px;
+    font-size: 14px;
+  }
+  .step h2 {
+    font-size: 20px;
+  }
+  .sectionHead .controls {
+    flex-wrap: wrap;
+  }
+  .formPair {
+    grid-template-columns: 1fr;
+  }
+  .registryRow {
+    grid-template-columns: 1fr 1fr;
+  }
+  .registryRow .kidName,
+  .registryRow .controls {
+    grid-column: 1/-1;
+  }
+  .registryRow .controls {
+    justify-content: flex-start;
+  }
+  .registryRow {
+    font-size: 13px;
+  }
+  .orderRow {
+    grid-template-columns: 62px 1fr;
+  }
+  .orderRow .controls {
+    grid-column: 1/-1;
+  }
+  .entryArt {
+    width: 110px;
+    padding: 17px;
+  }
+  .entryArt svg {
+    width: 76px;
+    height: 76px;
+  }
+  .mobilePass .dish,
+  .dish {
+    grid-template-columns: 94px minmax(0, 1fr);
+    column-gap: 12px;
+  }
+  .mobilePass .dish .coin {
+    font-size: 16px;
+  }
+  .dish button {
+    font-size: 13px;
+    padding-inline: 9px;
+  }
+  .dish h3 {
+    font-size: 17px;
+    margin-right: 8px;
+  }
+  .dish > span {
+    font-size: 13px;
+    margin-right: 8px;
+  }
+  .familyCallout .light {
+    font-size: 14px;
+  }
+  .familyCallout > div > svg {
+    width: 25px;
+  }
+  .familyCallout small {
+    font-size: 12px;
+  }
+  .registerPanel select,
+  .familyNav select {
+    font-size: 15px;
+  }
+  .servicePanel h2 {
+    font-size: 21px;
+  }
+  .passHeading h2 {
+    font-size: 23px;
+  }
+  .sectionHead h1,
+  .mapHead h1 {
+    font-size: 26px;
+  }
+  .familyNav label {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .subTabs button {
+    padding-inline: 9px;
+    font-size: 13px;
+  }
+  header nav button {
+    font-size: 12px;
+    min-height: 41px;
+    gap: 5px;
+  }
+  header .brand {
+    gap: 5px;
+  }
+  header .brand b {
+    font-size: 23px;
+  }
+  header .brand span {
+    font-size: 10px;
+  }
+  header .clock {
+    font-size: 14px;
+    padding: 3px 4px 3px 8px;
+  }
+  header .clock svg {
+    width: 16px;
+  }
+  header nav button svg {
+    width: 15px;
+  }
+}
+@media (max-width: 396px) {
+  header nav button svg,
+  header .clock > svg {
+    display: none;
+  }
+  .myTicket {
+    gap: 9px;
+    padding: 16px 14px;
+  }
+  .myTicket h1 {
+    font-size: 21px;
+  }
+  .myTicket svg {
+    width: 45px;
+    height: 45px;
+  }
+  .myTicket strong {
+    font-size: 18px;
+  }
+  .mobilePass .servicePanel {
+    padding: 16px;
+  }
+  .whoGrid button span {
+    font-size: 13px;
+  }
+  .whoGrid small {
+    font-size: 10px;
+  }
+  .wide.primary {
+    font-size: 14px;
+  }
+}
+@media (max-width: 380px) {
+  header {
+    margin-inline: -7px;
+    padding-inline: 7px;
+  }
+}
+@media print {
+  body,
+  html {
+    background: white !important;
+    print-color-adjust: exact;
+  }
+  .familyCallout,
+  .serviceLine,
+  .familyNav,
+  .subTabs,
+  .openPhone {
+    display: none !important;
+  }
+  #app:has(.passCard) > :not(.profileLayout),
+  .profileInfo,
+  .passCard a,
+  .passCard .controls,
+  .passCard .settled button {
+    display: none !important;
+  }
+  .profileLayout {
+    display: block;
+  }
+  .passCard {
+    width: 95mm;
+    break-inside: avoid;
+  }
+  .qrBox {
+    width: 53mm;
+  }
+  .paperOnly {
+    display: block;
+    text-align: center;
+    font-size: 10pt;
+    padding: 14px;
+    border-top: 1px dashed var(--line);
+  }
+  .scanPanel p {
+    font-size: 10pt;
+  }
+  .card,
+  .dish,
+  .servicePanel,
+  .registryRow {
+    break-inside: avoid;
+  }
+  .sectionHead {
+    margin: 0 auto 15px;
+  }
+  header {
+    box-shadow: none;
+    background: white;
+  }
+  #app header {
+    margin: 0;
+    padding: 0;
+  }
+}

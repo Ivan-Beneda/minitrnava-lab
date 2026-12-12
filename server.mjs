@@ -5,6 +5,14 @@ import { pathToFileURL } from 'node:url';
 import { endpoint } from './service.js';
 
 const files = {
+  'uqr.js': 'text/javascript',
+  'family.js': 'text/javascript',
+  'student.js': 'text/javascript',
+  'entry.js': 'text/javascript',
+  'portal.css': 'text/css;charset=utf-8',
+  'work-sans-latin-wght-normal.woff2': 'font/woff2',
+  'work-sans-latin-ext-wght-normal.woff2': 'font/woff2',
+  'Work-Sans-OFL.txt': 'text/plain;charset=utf-8',
   'index.html': 'text/html;charset=utf-8',
   'style.css': 'text/css;charset=utf-8',
   'app.js': 'text/javascript',
@@ -16,11 +24,26 @@ export async function makeDesk(path = ':memory:') {
   const db = new DatabaseSync(path);
   db.exec('PRAGMA busy_timeout=3500; PRAGMA journal_mode=WAL');
   db.exec(await readFile(new URL('./schema.sql', import.meta.url), 'utf8'));
+  db.exec(await readFile(new URL('./visits.sql', import.meta.url), 'utf8'));
   const binding = {
+    batch(statements) {
+      db.exec('BEGIN IMMEDIATE');
+      try {
+        const results = statements.map((stmt) => ({ results: stmt.all() }));
+        db.exec('COMMIT');
+        return results;
+      } catch (error) {
+        db.exec('ROLLBACK');
+        throw error;
+      }
+    },
     prepare(sql) {
       return {
         bind(...params) {
-          return { first: () => db.prepare(sql).get(...params) ?? null };
+          return {
+            first: () => db.prepare(sql).get(...params) ?? null,
+            all: () => db.prepare(sql).all(...params),
+          };
         },
       };
     },
@@ -55,7 +78,11 @@ export async function makeDesk(path = ':memory:') {
       }
       const file = path === '/' ? 'index.html' : path.slice(1);
       if (!['GET', 'HEAD'].includes(req.method) || !Object.hasOwn(files, file)) return error(404);
-      const content = await readFile(new URL('./web/' + file, import.meta.url));
+      const content = await readFile(
+        file === 'uqr.js'
+          ? new URL(import.meta.resolve('uqr'))
+          : new URL('./web/' + file, import.meta.url)
+      );
       res.setHeader(
         'Content-Security-Policy',
         "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'self'"

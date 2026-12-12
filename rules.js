@@ -10,6 +10,17 @@ import {
   votes,
   totals,
   pending,
+  dishes,
+  availableCards,
+  registryOps,
+  mealOps,
+  orderFor,
+  remaining,
+  waiting,
+  inCity,
+  homes,
+  meeting,
+  pickups,
 } from './web/data.js';
 class RuleError extends Error {
   name = 'RuleError';
@@ -23,6 +34,8 @@ export function blank() {
     people: cards.map(() => ({ wallet: 0, work: null, course: false, ticket: false, vote: null })),
     limits: places.slice(0, 5).map((x) => x.seats),
     stubs: [],
+    visits: cards.map(() => null),
+    orders: [],
     funded: null,
     events: [],
   };
@@ -59,6 +72,15 @@ const count = {
   fund: 2,
   limit: 3,
   tick: 1,
+  register: 6,
+  walk: 6,
+  enter: 2,
+  admit: 2,
+  reissue: 2,
+  leave: 2,
+  order: 3,
+  refund: 3,
+  serve: 3,
 };
 function advance(s) {
   allow(s.minute < END, 'closed');
@@ -80,6 +102,98 @@ export function transition(input, action) {
   const p = s.people[id],
     w = p?.work;
   if (!['tick', 'limit', 'fund'].includes(op)) allow(!!p);
+  s.visits ??= s.people.map(() => null);
+  s.orders ??= [];
+  if (registryOps.includes(op) || mealOps.includes(op)) {
+    const visit = s.visits[id];
+    switch (op) {
+      case 'register':
+      case 'walk': {
+        const [, , , point, pickup, sample] = action;
+        allow(availableCards(s).includes(id), 'claimed');
+        allow(k < homes.length && point < meeting.length && pickup < pickups.length);
+        allow(sample === 1, 'sample');
+        allow(s.minute < pickups[pickup] && s.minute < END, 'pickup');
+        s.visits[id] = {
+          guardian: k,
+          meeting: point,
+          pickup,
+          created: s.minute,
+          method: op === 'walk' ? 'desk' : 'qr',
+          joined: op === 'walk' ? s.minute : null,
+          left: null,
+          proof: op === 'walk' ? 'checked' : 'sample',
+          nonce: null,
+          digest: null,
+          device: null,
+          validUntil: null,
+        };
+        break;
+      }
+      case 'reissue':
+        allow(visit && visit.left === null && s.minute < END, 'visit');
+        visit.nonce = visit.digest = visit.validUntil = visit.device = null;
+        break;
+      case 'enter':
+      case 'admit':
+        allow(visit && visit.left === null && s.minute < END, 'visit');
+        if (op === 'admit') allow(visit.joined === null, 'visit');
+        visit.joined ??= s.minute;
+        visit.proof = 'checked';
+        visit.nonce = visit.digest = visit.validUntil = null;
+        break;
+      case 'leave':
+        allow(visit && visit.joined !== null && visit.left === null, 'visit');
+        allow(
+          !w &&
+            !s.stubs.some((v) => v.person === id && pending(s, v)) &&
+            !s.orders.some((o) => o.person === id && waiting(o)),
+          'unfinished'
+        );
+        visit.left = s.minute;
+        visit.nonce = visit.digest = visit.device = visit.validUntil = null;
+        break;
+      case 'order': {
+        allow(inCity(s, id), 'outside');
+        allow(!w, 'working');
+        allow(s.minute < END, 'closed');
+        allow(k < dishes.length);
+        allow(!orderFor(s, id, k), 'repeat');
+        allow(remaining(s, k) > 0, 'soldout');
+        allow(p.wallet >= dishes[k].price, 'money');
+        allow(s.orders.length < 90, 'full');
+        p.wallet -= dishes[k].price;
+        s.orders.push({
+          number: s.orders.length + 1,
+          person: id,
+          dish: k,
+          ordered: s.minute,
+          served: null,
+          cancelled: null,
+        });
+        break;
+      }
+      case 'refund':
+      case 'serve': {
+        const o = s.orders[k - 1];
+        allow(o && o.person === id && waiting(o), 'receipt');
+        if (op === 'refund') {
+          p.wallet += dishes[o.dish].price;
+          o.cancelled = s.minute;
+        } else o.served = s.minute;
+        break;
+      }
+    }
+    s.events.push({
+      op,
+      at: s.minute,
+      id,
+      arg: mealOps.includes(op) ? (op === 'order' ? s.orders.length : k) : null,
+      site: null,
+    });
+    return s;
+  }
+  if (!['tick', 'limit', 'fund'].includes(op)) allow(inCity(s, id), 'outside');
   switch (op) {
     case 'apply':
       allow(!w, 'already');
