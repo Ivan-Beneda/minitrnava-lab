@@ -477,6 +477,36 @@ function render() {
       ?.focus({ preventScroll: true });
   if (old?.id === 'person') one('#person')?.focus({ preventScroll: true });
 }
+// The portfolio expands an embedded document to content height. Centre a
+// native modal in the *visible* slice, including when its frame is taller
+// than the window. An opaque cross-origin frame simply uses native layout.
+function fitDialog(d) {
+  const frame = window.frameElement;
+  if (!frame || !frame.isConnected) return;
+  const sync = () => {
+    const height = parent.innerHeight;
+    const frameY = frame.getBoundingClientRect().top;
+    const start = Math.max(0, -frameY),
+      end = Math.min(innerHeight, height - frameY);
+    const visible = end - start;
+    if (visible < 210) return;
+    d.style.maxHeight = Math.min(740, visible - 24) + 'px';
+    d.style.margin = '0 auto';
+    d.style.bottom = 'auto';
+    d.style.top = start + Math.max(12, (visible - d.getBoundingClientRect().height) / 2) + 'px';
+  };
+  sync();
+  parent.addEventListener('scroll', sync, { passive: true });
+  parent.addEventListener('resize', sync);
+  d.addEventListener(
+    'close',
+    () => {
+      parent.removeEventListener('scroll', sync);
+      parent.removeEventListener('resize', sync);
+    },
+    { once: true }
+  );
+}
 function modal(html) {
   const d = document.createElement('dialog');
   d.innerHTML =
@@ -484,6 +514,7 @@ function modal(html) {
   d.setAttribute('aria-labelledby', 'dialogTitle');
   document.body.appendChild(d);
   d.showModal();
+  fitDialog(d);
   d.addEventListener('close', () => {
     showFilm = false;
     d.remove();
