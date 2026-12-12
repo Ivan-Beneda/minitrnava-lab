@@ -2,7 +2,8 @@
   "name": "minitrnava-lab",
   "version": "1.0.0",
   "private": true,
-  "author": "Ivan Beneda",
+  "homepage": "https://ivan-beneda.vezen.chatgpt.site/?p=minitrnava-lab",
+  "repository": "github:Ivan-Beneda/minitrnava-lab",
   "type": "module",
   "description": "Independent simulation of a city for children, with QR entry, a parent timeline, stations and a canteen",
   "engines": {
