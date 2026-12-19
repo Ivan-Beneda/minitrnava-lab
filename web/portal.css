@@ -1622,3 +1622,220 @@ div.step {
     padding: 0;
   }
 }
+
+/* The card folds out to show the same day statement on the phone and at the gate. */
+button.purse {
+  padding: 3px 4px;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  color: var(--royal);
+}
+button.purse small {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: .19em;
+}
+.passport > div button {
+  min-width: 34px;
+  padding: 0;
+  border-radius: 50%;
+}
+.passport .blank {
+  color: #695b46;
+}
+.paySteps {
+  border-bottom: 1px dashed #c0c6d9;
+  padding: 12px clamp(14px, 2vw, 22px) 13px;
+  background: white;
+  font-variant-numeric: tabular-nums;
+}
+.paySteps b {
+  font-size: 13px;
+  color: var(--blue);
+}
+.paySteps ol {
+  margin: 8px -8px 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  list-style: none;
+}
+.paySteps li {
+  position: relative;
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: -.025em;
+  font-weight: 600;
+  text-align: center;
+  isolation: isolate;
+}
+.paySteps li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 11px;
+  left: 50%;
+  width: 100%;
+  height: 2px;
+  background: #d3dae7;
+  z-index: -1;
+}
+.paySteps i {
+  display: grid;
+  align-items: center;
+  background: white;
+  border-radius: 50%;
+  border: 1px solid #8e9db5;
+  margin: 0 auto 4px;
+  width: 24px;
+  height: 24px;
+  box-shadow: 0 0 0 3px white;
+  font-style: normal;
+  font-weight: 800;
+}
+.paySteps .done i,
+.paySteps li.done::after {
+  color: white;
+  background: var(--mint);
+  border-color: var(--mint);
+}
+.paySteps li[aria-current] {
+  color: var(--blue);
+  font-weight: 800;
+}
+.paySteps li[aria-current] i {
+  color: white;
+  background: var(--blue);
+  border-color: var(--blue);
+}
+.mobilePass .paySteps {
+  padding-top: 8px;
+  background: transparent;
+  margin: 0 0 13px;
+}
+.dayLedger {
+  padding: 16px;
+  background: #fbf8ee;
+  color: var(--ink);
+  border-block: 1px dashed #bda678;
+  font-variant-numeric: tabular-nums;
+  margin-top: 15px;
+}
+.dayLedger h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+.dayLedger dl {
+  margin: 0;
+  font-size: 14px;
+}
+.dayLedger dl > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 2px 0;
+  gap: 12px;
+}
+.dayLedger dd {
+  margin: 0;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.dayLedger dl > div:last-child {
+  font-size: 16px;
+  border-top: 1px solid #d5c5a5;
+  margin-top: 8px;
+  padding-top: 10px;
+}
+.dayLedger dl > div:last-child,
+.dayLedger dl > div:last-child dd {
+  font-weight: 800;
+}
+.dayLedger .due,
+.exitPending,
+.exitOK {
+  display: block;
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 650;
+  margin: 6px 0 0;
+  color: #73360b;
+}
+.exitOK {
+  color: var(--mint);
+}
+.nextActions {
+  background: white;
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--royal);
+  margin: 14px 0;
+  border-radius: 5px 5px 13px 13px;
+  padding: 14px clamp(14px, 2vw, 25px) 8px;
+  font-variant-numeric: tabular-nums;
+}
+.nextActions h2 {
+  margin-bottom: 9px;
+  font-size: 20px;
+}
+.nextActions button {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 90px 1.2fr 1.3fr 1fr 22px;
+  padding: 11px 3px;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  border-radius: 0;
+}
+.nextActions time,
+.nextActions span {
+  color: var(--blue);
+}
+.nextActions small {
+  font-size: 13px;
+  font-weight: 550;
+}
+.nextActions .urgent time {
+  color: #753304;
+  font-weight: 800;
+  border-left: 4px solid #d68918;
+  padding-left: 5px;
+}
+.backQueue {
+  margin: 8px 0;
+  background: var(--royal);
+  color: white;
+}
+@media (max-width: 690px) {
+  .nextActions button {
+    grid-template-columns: 75px 1fr 20px;
+    grid-template-areas:
+      'time user arrow'
+      'time task arrow'
+      'time site arrow';
+    row-gap: 3px;
+  }
+  .nextActions time { grid-area: time; }
+  .nextActions b { grid-area: user; }
+  .nextActions span { grid-area: task; }
+  .nextActions small { grid-area: site; }
+  .nextActions svg { grid-area: arrow; }
+}
+@media (max-width: 365px) {
+  .dayLedger { padding-inline: 9px; }
+  .dayLedger dl { font-size: 13px; }
+  .paySteps li { font-size: 11px; }
+  .identity select { max-width: 114px; }
+  .identity > svg { width: 35px; }
+  .purse .coin { font-size: 17px; }
+}
+@media print {
+  .backQueue { display: none; }
+  .nextActions button {
+    display: grid;
+    grid-template-columns: 90px 1.2fr 1.3fr 1fr 0;
+    grid-template-areas: 'time user task site arrow';
+    break-inside: avoid;
+  }
+  .nextActions svg { display: none; }
+  .dayLedger { break-inside: avoid; }
+}

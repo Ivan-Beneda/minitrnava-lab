@@ -285,3 +285,79 @@ export const inCity = (s, id) => {
 };
 export const insight = (s, id) =>
   s.events.filter((e) => e.id === id && !['tick', 'limit', 'fund'].includes(e.op));
+
+// The same arithmetic works on the full host state and the scoped phone response.
+// Never use another card's tickets, work or vouchers to calculate a statement.
+export function dayStatement(s, id) {
+  const person = s.me ? (s.id === id ? s.me : null) : s.people[id];
+  if (!person) return null;
+  let gross = 0, tax = 0, reserved = 0, served = 0, due = 0;
+  let validUntil = null;
+  for (const stub of s.stubs) {
+    if (stub.person !== id) continue;
+    const pay = wage(stub.mins);
+    if (stub.paid !== null) {
+      gross += pay.gross;
+      tax += pay.tax;
+    } else if (pending(s, stub)) {
+      due += pay.net;
+      validUntil = Math.min(validUntil ?? Infinity, deadline(stub));
+    }
+  }
+  const meals = [];
+  for (const order of s.orders || []) {
+    if (order.person !== id || order.cancelled !== null) continue;
+    const amount = dishes[order.dish].price;
+    if (waiting(order)) {
+      reserved += amount;
+      meals.push(order.number);
+    } else served += amount;
+  }
+  const cinema = person.ticket ? FEE : 0;
+  const balance = gross - tax - reserved - served - cinema;
+  return { gross, tax, cinema, reserved, served, balance, due, validUntil, meals };
+}
+
+export function remainingTasks(s, id) {
+  const p = s.people[id];
+  const statement = dayStatement(s, id);
+  const items = [];
+  if (statement.due) items.push('bank');
+  if (p.work) items.push('work');
+  if (statement.meals.length) items.push('meal');
+  return items;
+}
+
+// Read-only organiser queue. One visit can legitimately need several desks.
+export function deskQueue(s) {
+  const result = [];
+  for (const [id, person] of s.people.entries()) {
+    const visit = s.visits?.[id];
+    if (visit?.left != null) continue;
+    if (visit && visit.joined === null) {
+      if (s.minute < END) result.push({ kind: 'entry', id, by: null });
+      continue;
+    }
+    const report = dayStatement(s, id);
+    const pickup = visit ? pickups[visit.pickup] : null;
+    const soon = pickup != null && pickup <= s.minute + 30;
+    if (report.due) {
+      result.push({ kind: 'bank', id, by: report.validUntil, amount: report.due });
+    }
+    if (report.meals.length) {
+      result.push({ kind: 'meal', id, by: pickup, tickets: report.meals });
+    }
+    const w = person.work;
+    if (w) {
+      if (w.start === null) result.push({ kind: 'start', id, by: Math.min(pickup ?? END, END - 30) });
+      else if (readyToSign(s, w)) result.push({ kind: 'sign', id, by: pickup });
+      else if (soon || s.minute >= END - 30) result.push({ kind: 'work', id, by: pickup ?? END });
+    }
+    if (soon && !remainingTasks(s, id).length) {
+      result.push({ kind: 'pickup', id, by: pickup });
+    }
+  }
+  const priority = ['bank', 'pickup', 'sign', 'start', 'work', 'meal', 'entry'];
+  return result.sort((a, b) => (a.by ?? Infinity) - (b.by ?? Infinity) ||
+    priority.indexOf(a.kind) - priority.indexOf(b.kind) || a.id - b.id);
+}

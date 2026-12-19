@@ -18,6 +18,9 @@ import {
   availableCards,
   insight,
   wage,
+  dayStatement,
+  remainingTasks,
+  readyToSign,
 } from './data.js';
 import { avatar } from './art.js';
 const tr = (a) => a[sk ? 0 : 1],
@@ -102,7 +105,7 @@ export function activity(s, id) {
     .filter((e) => actionNames[e.op])
     .reverse();
   return (
-    '<ol class="logList">' +
+    '<ol class="logList" tabindex="0" aria-label="' + t('Priebeh dňa', 'Activity log') + '">' +
     events
       .map((e) => {
         const detail = describe(s, e);
@@ -163,6 +166,62 @@ export function counts(s) {
   const m = mealTotals(s);
   return { ids, entry, inside, exited: ids.length - entry - inside, ...m };
 }
+export function paySteps(s, id) {
+  const p = s.me || s.people[id];
+  const work = p.work;
+  const report = dayStatement(s, id);
+  const own = s.stubs.filter(v => v.person === id);
+  const stage = work ? (work.start === null ? 1 : readyToSign(s, work) ? 3 : 2)
+    : report.due ? 4 : own.length && own.at(-1).paid !== null ? 5 : 0;
+  const steps = [t('Karta', 'Card'), t('Nástup', 'Start'), t('Úlohy', 'Tasks'),
+    t('Šek', 'Voucher'), t('Banka', 'Bank')];
+  const caption = stage === 5 ? t('Výplata je na karte', 'Pay added to your card')
+    : stage === 4 ? t('Šek platí do ', 'Redeem by ') + time(report.validUntil)
+    : stage === 3 ? t('Vyzdvihni si šek', 'Collect your voucher')
+    : stage === 2 ? t('Splnené úlohy', 'Tasks done') + ' · ' + work.done + ' / 2'
+    : stage === 1 ? t('Potvrď nástup', 'Confirm your start')
+    : t('Cesta k výplate', 'How to get paid');
+  return '<section class="paySteps" aria-label="' + t('Priebeh zmeny', 'Shift progress') + '">' +
+    '<b>' + caption + '</b><ol>' +
+    steps.map((step, i) => '<li' + (i === stage ? ' aria-current="step"' : '') +
+      (i < stage ? ' class="done"' : '') + '><i>' + (i < stage ? '✓' : i + 1) +
+      '</i>' + step + '</li>').join('') + '</ol></section>';
+}
+
+export function ledgerPanel(s, id) {
+  const r = dayStatement(s, id);
+  const entry = (label, amount, sign = '') =>
+    '<div><dt>' + label + '</dt><dd>' + (amount ? sign : '') + fmt(amount) + ' T</dd></div>';
+  return '<section class="dayLedger"><h3>' + t('Výpis z karty', 'Card statement') +
+    ' · ' + time(s.minute) + '</h3><dl>' +
+    entry(t('Vyplatená hrubá mzda', 'Gross pay collected'), r.gross, '+') +
+    entry(t('Mestská daň', 'City tax'), r.tax, '−') +
+    entry(t('Kino', 'Cinema'), r.cinema, '−') +
+    entry(t('Vydané jedlo', 'Meals collected'), r.served, '−') +
+    entry(t('Rezervované jedlo', 'Meals reserved'), r.reserved, '−') +
+    entry(t('Zostatok', 'Balance'), r.balance) + '</dl>' +
+    (r.due ? '<p class="due">' + t('Ešte v banke', 'Waiting at the bank') + ' · ' +
+      fmt(r.due) + ' T · ' + t('najbližší termín ', 'first deadline ') +
+      time(r.validUntil) + '</p>' : '') +
+    (r.meals.length ? '<p class="due">' + t('Lístky na výdaj', 'Pickup tickets') +
+      ' · ' + r.meals.map(ticket).join(', ') + '</p>' : '') +
+    '</section>';
+}
+export function readyForExit(s, id) {
+  const tasks = remainingTasks(s, id);
+  const names = { bank: t('šek v banke', 'bank voucher'),
+    work: t('pracovná karta', 'work card'), meal: t('rezervácia jedla', 'meal reservation') };
+  if (!tasks.length) return '<span class="exitOK">' +
+    t('Odchod je možný', 'Ready to check out') + '</span>';
+  return '<span class="exitPending">' + t('Pred odchodom vyrieš', 'Before exit, settle') + ' ' +
+    tasks.map(k => names[k]).join(', ') + '</span>';
+}
+
+export function openCounter(dest) {
+  adding = false;
+  kitchen = dest === 'food';
+}
+
 export function serviceLine(s) {
   const r = counts(s);
   return (
@@ -730,7 +789,7 @@ function qrPanel(s, id) {
     (v.paired
       ? replaceButton
       : B('newCode:' + id, t('Pripojiť telefón', 'Link a phone'), 'light wide', s.minute >= END)) +
-    B('leaveOne:' + id, t('Potvrdiť odchod', 'Check out'), 'textBtn') +
+    B('leaveOne:' + id, t('Potvrdiť odchod', 'Check out'), 'textBtn', remainingTasks(s, id).length > 0) +
     '</div>'
   );
 }
@@ -795,11 +854,13 @@ function profile(s, id) {
     fact(t('Príchod', 'Arrival'), v.joined === null ? '—' : time(v.joined)) +
     fact(t('Odchod', 'Exit'), v.left === null ? '—' : time(v.left)) +
     '</dl>' +
+    (active ? '<p class="exitStatus">' + readyForExit(s, id) + '</p>' : '') +
+    (v.joined !== null ? ledgerPanel(s, id) : '') +
     (late
       ? '<p class="attention">' +
         t(
-          'Nastal dohodnutý čas stretnutia. Na Matrike môžete potvrdiť odchod.',
-          'It is time to meet. Confirm exit at the registry.'
+          'Nastal dohodnutý čas stretnutia. Skontroluj stav na Matrike.',
+          'It is time to meet. Check the registry before leaving.'
         ) +
         '</p>'
       : '') +
@@ -910,7 +971,7 @@ function registry(s) {
               done = v.left !== null,
               inside = v.joined !== null;
             return (
-              '<div class="registryRow"><div class="kidName">' +
+              '<div class="registryRow" data-player="' + id + '" tabindex="-1"><div class="kidName">' +
               avatar(id) +
               '<div><b>' +
               who(id) +
@@ -931,12 +992,12 @@ function registry(s) {
               t('Stretnutie', 'Pickup') +
               ' · ' +
               time(pickups[v.pickup]) +
-              '</small></div><div class="controls">' +
+              '</small>' + (inside && !done ? readyForExit(s, id) : '') + '</div><div class="controls">' +
               B('profile:' + id, t('Karta', 'Card')) +
               (done
                 ? ''
                 : inside
-                  ? B('leaveOne:' + id, t('Odchod', 'Exit'), 'primary')
+                  ? B('leaveOne:' + id, t('Odchod', 'Exit'), 'primary', remainingTasks(s, id).length > 0)
                   : B('admitOne:' + id, t('Potvrdiť vstup', 'Admit'), 'primary', s.minute >= END)) +
               '</div></div>'
             );

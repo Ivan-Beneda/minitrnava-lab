@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { blank, initial, transition as act } from '../rules.js';
-import { places, free, readyToSign, wage, END, totals, time } from '../web/data.js';
+import {
+  places, free, readyToSign, wage, END, totals, time, dayStatement, deskQueue, remainingTasks,
+} from '../web/data.js';
 
 function run(s, actions) {
   for (const a of actions) {
@@ -150,4 +152,61 @@ test('The half-hour claim deadline is inclusive and expired cheques produce no i
   assert.equal(totals(expired).owed, 0);
   assert.equal(totals(expired).tax, 0);
   assert.throws(() => act(expired, ['cash', 3, 1]), /voucher/);
+});
+
+test('The phone and desk show the same statement for paid wages and held or settled tickets', () => {
+  const active = run(blank(), job(0, 0));
+  const pending = dayStatement(active, 0);
+  assert.deepEqual([pending.balance, pending.due, pending.validUntil], [0, 30, 60]);
+  assert.deepEqual(remainingTasks(active, 0), ['bank']);
+  let s = run(active, [['cash', 0, 1], ['buy', 0]]);
+  s = act(s, ['order', 0, 0]);
+  const phone = { id: 0, me: s.people[0], stubs: s.stubs, orders: s.orders, minute: s.minute };
+  assert.deepEqual(dayStatement(phone, 0), dayStatement(s, 0));
+  assert.equal(dayStatement(phone, 1), null);
+  assert.deepEqual(dayStatement(phone, 0), {
+    gross: 40, tax: 10, cinema: 12, reserved: 12, served: 0, balance: 6, due: 0,
+    validUntil: null, meals: [1],
+  });
+  assert.equal(dayStatement(s, 1).balance, 0);
+  assert.deepEqual(remainingTasks(s, 0), ['meal']);
+  const refund = act(s, ['refund', 0, 1]);
+  assert.equal(dayStatement(refund, 0).reserved, 0);
+  assert.equal(dayStatement(refund, 0).balance, 18);
+  const served = act(s, ['serve', 0, 1]);
+  assert.equal(dayStatement(served, 0).served, 12);
+  assert.equal(dayStatement(served, 0).balance, served.people[0].wallet);
+  assert.deepEqual(remainingTasks(served, 0), []);
+});
+
+test('Organiser queue routes urgent vouchers before arrivals and tracks exact claim expiry', () => {
+  let s = act(initial(), ['register', 0, 0, 0, 0, 1]);
+  assert.deepEqual(deskQueue(s).map(x => x.kind), ['bank', 'entry']);
+  s = run(s, [['tick'], ['tick']]);
+  assert.equal(deskQueue(s)[0].by, s.minute);
+  s = act(s, ['tick']);
+  assert.deepEqual(deskQueue(s).map(x => x.kind), ['entry']);
+  assert.deepEqual(remainingTasks(s, 3), []);
+  s = act(s, ['admit', 0]);
+  while (s.minute < 210) s = act(s, ['tick']);
+  assert.deepEqual(deskQueue(s)[0], { kind: 'pickup', id: 0, by: 240 });
+  s = act(s, ['leave', 0]);
+  assert.equal(deskQueue(s).some(x => x.id === 0), false);
+});
+
+test('A shift or meal blocks checkout until it is settled', () => {
+  let s = act(blank(), ['walk', 0, 0, 0, 0, 1]);
+  const steps = job(0, 0);
+  s = act(s, steps[0]);
+  assert.equal(deskQueue(s)[0].kind, 'start');
+  assert.deepEqual(remainingTasks(s, 0), ['work']);
+  s = run(s, steps.slice(1, -1));
+  assert.equal(deskQueue(s)[0].kind, 'sign');
+  s = run(s, [steps.at(-1), ['cash', 0, 1]]);
+  s = act(s, ['order', 0, 0]);
+  assert.deepEqual(deskQueue(s)[0], { kind: 'meal', id: 0, by: 240, tickets: [1] });
+  assert.throws(() => act(s, ['leave', 0]), /unfinished/);
+  s = act(s, ['serve', 0, 1]);
+  assert.deepEqual(deskQueue(s), []);
+  assert.equal(act(s, ['leave', 0]).visits[0].left, s.minute);
 });

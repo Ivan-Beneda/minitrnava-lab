@@ -73,12 +73,25 @@ test('scan a real rendered QR across two isolated contexts, settle a meal, repla
     await touch(step);
   assert.equal(await phone.locator('.myTicket strong').innerText(), '18 T');
   assert.match(await phone.locator('.showTicket').innerText(), /J001/);
+  await touch('tab:history');
+  const statement = await phone.locator('.dayLedger dd').allInnerTexts();
+  assert.deepEqual(statement, ['+40 T', '−10 T', '0 T', '0 T', '−12 T', '18 T']);
   await station('refresh');
   assert.match(await owner.locator('.logList').innerText(), /Rezervácia jedla/);
-  for (const step of ['tab:food', 'kitchen', 'serveMeal:1:1', 'confirmMeal:serve:1:1'])
+  assert.deepEqual(await owner.locator('.dayLedger dd').allInnerTexts(), statement);
+  assert.ok(await owner.locator('[data-do="leaveOne:1"]').isDisabled());
+  await station('tab:city');
+  await station('task:1:meal');
+  assert.equal(await owner.evaluate(() => document.activeElement.dataset.do), 'serveMeal:1:1');
+  for (const step of ['serveMeal:1:1', 'confirmMeal:serve:1:1'])
     await station(step);
   await touch('refresh');
+  assert.deepEqual(await phone.locator('.dayLedger dd').allInnerTexts(),
+    ['+40 T', '−10 T', '0 T', '−12 T', '0 T', '18 T']);
+  await touch('tab:meal');
   assert.equal(await phone.locator('.showTicket').count(), 0);
+  await station('backQueue');
+  assert.equal(await owner.locator('[data-do="task:1:meal"]').count(), 0);
   await station('tab:home');
   await station('newCode:1');
   await station('confirmVisit:reissue:1');
@@ -93,4 +106,35 @@ test('scan a real rendered QR across two isolated contexts, settle a meal, repla
   await phone.locator('.myTicket').waitFor({ state: 'detached' });
   assert.match(await phone.locator('h1').innerText(), /Karta/);
   assert.deepEqual(problems, []);
+});
+
+test('Keyboard roundtrip from organiser to bank and player statement in both languages', async (t) => {
+  const server = await makeDesk();
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => { server.closeAllConnections(); server.close(); });
+  const browser = await chromium.launch(process.env.CHANNEL ? { channel: process.env.CHANNEL } : {});
+  t.after(() => browser.close());
+  for (const lang of ['sk', 'en']) {
+    for (const width of [288, 1280]) {
+      const p = await browser.newPage({ viewport: { width, height: 800 } });
+      const errors = [];
+      p.on('pageerror', e => errors.push(e.message));
+      const key = name => p.locator('[data-do="' + name + '"]').first();
+      await p.goto('http://127.0.0.1:' + server.address().port + '/?lang=' + lang);
+      await key('statement').press('Enter');
+      await p.locator('dialog .dayLedger').waitFor();
+      await p.keyboard.press('Escape');
+      assert.ok(await key('statement').evaluate(x => x === document.activeElement));
+      await key('tab:city').press('Enter');
+      const queue = key('task:3:bank');
+      assert.match(await queue.innerText(), /09:00/);
+      await queue.press('Enter');
+      assert.ok(await key('cash:3:1').evaluate(x => x === document.activeElement));
+      await key('backQueue').press('Enter');
+      assert.ok(await queue.evaluate(x => x === document.activeElement));
+      assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      assert.deepEqual(errors, []);
+      await p.close();
+    }
+  }
 });

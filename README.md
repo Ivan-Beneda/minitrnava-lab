@@ -27,6 +27,12 @@ Run a small city for six fictional animals. Register a family, open the child’
 3. Spend 12 tokens at the cinema, vote at town hall and approve the leading proposal in the organiser view. A new landmark appears on the map. The diploma also opens the newspaper job.
 4. Open the projector board from the organiser view and leave it in a second window of the same browser profile. Adjust a capacity and watch the board change. Print six cut-out cards on A4 or export vouchers and the activity log as CSV.
 
+## Settle the day
+
+Select the balance on the city map to open the statement. **My day** on a linked phone and the parent view use the same calculation, scoped to one card. A pending voucher remains separate until the bank pays it. A meal initially appears under reservations. Once collected, it moves to meals at no extra charge. Cancelling restores the balance. Each stage of the work card stays visible until payout.
+
+In **Organiser**, choose a row under **Waiting for help**. The first demo voucher is due at 09:00. Enter opens the right bank action, with no transfer of tokens until confirmed. **Back to queue** returns focus to the same entry or to the queue heading once settled. A pending shift, voucher or meal keeps checkout unavailable. The registry explains what to finish. Desk staff can use this queue to find meal tickets and departures in the next 30 simulated minutes.
+
 ## How it works
 
 The browser sends commands such as `["start",0]`. It cannot set a balance, a timestamp or a completed shift. A pure reducer in [rules.js](rules.js) enforces prerequisites, quiz answers, occupancy and voucher ownership. Each shift needs two tasks, 30 minutes of work and 15 minutes of notice. The last valid claim is at exactly 30 simulated minutes after signing. The hourly gross is 80 tokens. A 30-minute shift produces 30 net and 10 tax. Only redeemed vouchers contribute to city income.
@@ -57,6 +63,12 @@ Open [Slovak](http://127.0.0.1:4181/) or [English](http://127.0.0.1:4181/?lang=e
 
 To run the optional [browser test](tests/phone.mjs), install Chromium with `npx playwright install chromium` and run `npm run test:browser`. Set `CHANNEL=msedge` to use an installed Edge browser. The test decodes rendered QR pixels and opens a second browser context. Localhost is only reachable on the same computer. Use the hosted demo to scan from a physical phone.
 
+## Checks on 18 December 2026
+
+- `CHANNEL=msedge node --test tests/*.test.mjs tests/phone.mjs` passed 25 tests locally on Node 24, including the rendered QR between isolated browser contexts. The tests cover the inclusive expiry boundary, ownership, phone and desk totals, refunds, queue ordering and keyboard focus after returning from the bank.
+- Additional local Edge checks covered English and Slovak layouts from 288 to 1366 CSS pixels. A sample of seven screens at four widths had no axe-core violations in the applied WCAG A/AA and best-practice rules after making the activity list keyboard-scrollable. This sample is not a full accessibility audit.
+- [GOV.UK check answers](https://design-system.service.gov.uk/patterns/check-answers/) and [confirmation pages](https://design-system.service.gov.uk/patterns/confirmation-pages/) informed the review, receipt and follow-up actions. Both were consulted on 18 December 2026.
+
 ## Design and type
 
 The palette and typography refer to the [City of Trnava design manual, pp. 14–19](https://www.trnava.sk/content/files/podstr/Dizajn_Manual_TT_2025.pdf#page=14), consulted on 12 December 2026. The interface uses royal blue and gold with original illustrations and navigation. This is an independent portfolio study with no municipal endorsement or official city mark.
@@ -65,7 +77,9 @@ Self-hosted [Work Sans](https://fontsource.org/fonts/work-sans) ([SIL OFL](web/W
 
 ## Scope
 
-The [city’s 2026 miniTrnava rules](https://www.trnava.sk/stranka/minitrnava) describe on-site registration, work, a bank and a local currency. The [12 October 2026 city announcement](https://www.trnava.sk/aktualita/15441/smartlab-ucm-trnava-predstavuje-svoje-projekty-na-novom-webe) and [SmartLab project description](https://smartlab.fpvucm.sk/projekty/portl-minitrnava) discuss a portal for registration, organisation and parent access. Sources consulted on 12 December 2026.
+The [city’s 2026 miniTrnava rules](https://www.trnava.sk/stranka/minitrnava) describe on-site registration, work, a bank and a local currency. The [12 October 2026 city announcement](https://www.trnava.sk/aktualita/15441/smartlab-ucm-trnava-predstavuje-svoje-projekty-na-novom-webe) and [SmartLab project description](https://smartlab.fpvucm.sk/projekty/portl-minitrnava) discuss a portal for registration, organisation and parent access. Sources consulted on 12 December 2026. A second reading on 18 December 2026 of the municipal rules and the project description informed the separation of actual event rules and simulated actions. The event rules for 2026 say that advance registration was unnecessary and meals were not prepared on site. They describe the 80-token hourly wage, 25% city tax and 30-minute voucher window. No source used here confirms a real VšZP upload or a QR-based meal scheme.
+
+On 19 December 2026 the city pages remained accessible. The SmartLab link timed out during the follow-up check. The city's announcement above also describes the planned registration and parent features.
 
 This separate portfolio study has **no affiliation with the organisers, SmartLab or any insurer**. The QR flow, sample card check, proposed meals, illustrations, prices, ballot, station exercises and common 15-minute clock are design choices for this simulation. The closing period gives automatic notice. This app cannot register someone at the real event, process a document or contact a public service.
 

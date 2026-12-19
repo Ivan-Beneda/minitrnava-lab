@@ -13,7 +13,7 @@ import {
   waiting,
 } from './data.js';
 import { fruit, avatar } from './art.js';
-import { menu, foodPrompt, portalErrors, activity } from './family.js';
+import { menu, foodPrompt, portalErrors, activity, ledgerPanel, paySteps } from './family.js';
 const root = one('#app');
 root.className = 'mobilePass';
 const tr = (a) => a[sk ? 0 : 1],
@@ -208,13 +208,9 @@ function work(s) {
   let body =
     head +
     '<p>' +
-    t('Úlohy', 'Tasks') +
-    ' · ' +
-    w.done +
-    ' / 2 · ' +
-    elapsed +
-    ' min</p><div class="meter"><div style="width:' +
-    w.done * 50 +
+    t('Odpracované minúty', 'Minutes worked') +
+    ' · ' + elapsed + ' / 30</p><div class="meter"><div style="width:' +
+    Math.min(100, (elapsed / 30) * 100) +
     '%"></div></div>';
   if (readyToSign(s, w))
     body +=
@@ -316,6 +312,7 @@ function render() {
     ' · ' +
     time(pickups[s.pickup]) +
     '</p>' +
+    ledgerPanel(s, id) +
     activity(s, id) +
     '</section>';
   const old = document.activeElement?.dataset.do;
@@ -323,7 +320,7 @@ function render() {
     bar() +
     badge +
     links +
-    (tab === 'work' ? work(s) : tab === 'meal' ? meals : progress) +
+    (tab === 'work' ? paySteps(s, id) + work(s) : tab === 'meal' ? meals : progress) +
     '<div class="phoneEnd"><span>' +
     t('Denná pečiatka ✓', 'Day stamp ✓') +
     '</span>' +
